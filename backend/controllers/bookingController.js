@@ -5,7 +5,7 @@ const SupportMessage = require('../models/SupportMessage');
 const transporter = require('../config/mail');
 const { slotIsFull, fullSlotIds } = require('../utils/slots');
 const { buildQuote } = require('../utils/quote');
-const { createPaymentLink } = require('./paymentController');
+const { createPaymentLink, syncPaymentLink } = require('./paymentController');
 const { notifyDesk, notifyStaffJob, notifyNewCustomer, notifyBooking, notifyUser } = require('../utils/notify');
 const { recordBookingLedger } = require('../utils/ledger');
 
@@ -17,6 +17,16 @@ const SLOT_IDS = [
   'Slot 5 – 03:00 PM',
   'Slot 6 – 04:30 PM',
 ];
+
+const todayYmd = () => {
+  // Bookings are in India, so "today" is the IST date.
+  const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  return now.toISOString().slice(0, 10);
+};
+
+const isPastDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(String(date)) && String(date) < todayYmd();
+
+const isAdmin = (user) => Boolean(user) && ['admin', 'superadmin'].includes(user.role);
 
 // Helper to build date format variations
 const getDateVariations = (dateStr) => {
@@ -125,6 +135,21 @@ const updateBooking = async (req, res) => {
     if (!booking) {
       return res.status(404).json({ success: false, message: 'Booking not found' });
     }
+    // Only an open lead can be finished without owning it. A lead that
+    // belongs to an account can only be finished by that account.
+    const owner = req.user && ownsBooking(booking, req.user);
+    if (booking.status !== 'lead' && !owner && !isAdmin(req.user)) {
+      return res.status(403).json({ success: false, message: 'This booking can no longer be changed' });
+    }
+    if (booking.status === 'lead' && booking.user && !owner && !isAdmin(req.user)) {
+      return res.status(403).json({ success: false, message: 'This booking is not yours' });
+    }
+    if (date && isPastDate(date)) {
+      return res.status(400).json({ success: false, message: 'Choose today or a later date' });
+    }
+    if (req.body.bookingSource === 'app' && timeSlot && !SLOT_IDS.includes(timeSlot)) {
+      return res.status(400).json({ success: false, message: 'Choose one of the listed time slots' });
+    }
 
     const nextCity = location?.city || booking.location?.city;
     if (date && timeSlot) {
@@ -225,10 +250,17 @@ const updateBooking = async (req, res) => {
     const becameBooking = booking.status === 'lead';
     if (becameBooking) {
       booking.status = 'pending';
+      pushStatus(
+        booking,
+        'pending',
+        booking.customerDetails?.fullName || req.user?.name || 'Customer',
+        'customer',
+      );
     }
 
     await booking.save();
     if (becameBooking) {
+      await recordBookingLedger(booking);
       await notifyNewCustomer(booking);
       if (booking.user) await notifyBooking(booking, 'pending');
     }
@@ -430,6 +462,14 @@ const ownsBooking = (booking, user) => {
   return Boolean(bookingPhone && userPhone && bookingPhone === userPhone);
 };
 
+// Customers chat on their own bookings, washers on jobs assigned to them,
+// and the desk on any booking.
+const canChat = (booking, user) => {
+  if (['admin', 'superadmin'].includes(user.role)) return true;
+  if (user.role === 'staff') return String(booking.assignedStaff || '') === String(user._id);
+  return ownsBooking(booking, user);
+};
+
 const getMyBookings = async (req, res) => {
   try {
     const phone = lastTen(req.user.phone);
@@ -445,6 +485,11 @@ const getMyBookings = async (req, res) => {
       .sort({ createdAt: -1 })
       .populate('assignedStaff', 'name phone');
 
+    const unpaid = bookings
+      .filter((booking) => booking.paymentLinkId && booking.paymentStatus !== 'paid' && booking.status !== 'cancelled')
+      .slice(0, 5);
+    await Promise.all(unpaid.map((booking) => syncPaymentLink(booking)));
+
     const claimIds = bookings
       .filter((booking) => !booking.user && ownsBooking(booking, req.user))
       .map((booking) => booking._id);
@@ -453,6 +498,22 @@ const getMyBookings = async (req, res) => {
     }
 
     return res.status(200).json({ success: true, count: bookings.length, data: bookings });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const getMyBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id).populate('assignedStaff', 'name phone');
+    if (!booking || booking.status === 'lead') {
+      return res.status(404).json({ success: false, message: 'Booking not found' });
+    }
+    if (!ownsBooking(booking, req.user) && !isAdmin(req.user)) {
+      return res.status(403).json({ success: false, message: 'This booking is not yours' });
+    }
+    await syncPaymentLink(booking);
+    return res.status(200).json({ success: true, data: booking });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -467,12 +528,21 @@ const cancelMyBooking = async (req, res) => {
     if (!ownsBooking(booking, req.user)) {
       return res.status(403).json({ success: false, message: 'This booking is not yours' });
     }
-    if (!['pending', 'lead'].includes(booking.status)) {
-      return res.status(400).json({ success: false, message: 'Only a pending booking can be cancelled' });
+    if (!['pending', 'confirmed', 'lead'].includes(booking.status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'A washer has already taken this job. Message the desk to cancel it.',
+      });
     }
 
     booking.status = 'cancelled';
-    pushStatus(booking, 'cancelled', req.user?.name || booking.customerDetails?.fullName || 'Customer', 'customer');
+    pushStatus(
+      booking,
+      'cancelled',
+      req.user?.name || booking.customerDetails?.fullName || 'Customer',
+      'customer',
+      String(req.body?.reason || '').trim().slice(0, 200),
+    );
     await booking.save();
     const cancelledName = booking.customerDetails?.fullName || 'A customer';
     await notifyDesk('Wash cancelled', `${cancelledName} cancelled ${booking.service || 'a wash'}.`, booking._id);
@@ -497,6 +567,12 @@ const rescheduleMyBooking = async (req, res) => {
     if (!date || !timeSlot) {
       return res.status(400).json({ success: false, message: 'Date and slot are required' });
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || isPastDate(date)) {
+      return res.status(400).json({ success: false, message: 'Choose today or a later date' });
+    }
+    if (!SLOT_IDS.includes(timeSlot)) {
+      return res.status(400).json({ success: false, message: 'Choose one of the listed time slots' });
+    }
     const full = await slotIsFull({
       date,
       timeSlot,
@@ -508,6 +584,13 @@ const rescheduleMyBooking = async (req, res) => {
     }
     booking.date = date;
     booking.timeSlot = timeSlot;
+    pushStatus(
+      booking,
+      booking.status,
+      req.user?.name || booking.customerDetails?.fullName || 'Customer',
+      'customer',
+      `Moved to ${date}, ${timeSlot}`,
+    );
     await booking.save();
     const movedName = booking.customerDetails?.fullName || 'A customer';
     await notifyDesk('Wash moved', `${movedName} moved a wash to ${date} ${timeSlot}.`, booking._id);
@@ -590,8 +673,7 @@ const listMessages = async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
-    const staffSide = ['admin', 'superadmin', 'staff'].includes(req.user.role);
-    if (!staffSide && !ownsBooking(booking, req.user)) {
+    if (!canChat(booking, req.user)) {
       return res.status(403).json({ success: false, message: 'This booking is not yours' });
     }
     const messages = await SupportMessage.find({ booking: booking._id }).sort({ createdAt: 1 });
@@ -605,10 +687,10 @@ const postMessage = async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
-    const staffSide = ['admin', 'superadmin', 'staff'].includes(req.user.role);
-    if (!staffSide && !ownsBooking(booking, req.user)) {
+    if (!canChat(booking, req.user)) {
       return res.status(403).json({ success: false, message: 'This booking is not yours' });
     }
+    const role = req.user.role;
     const body = String(req.body.body || '').trim();
     if (!body) return res.status(400).json({ success: false, message: 'Write a message' });
     const message = await SupportMessage.create({
@@ -618,11 +700,15 @@ const postMessage = async (req, res) => {
       body: body.slice(0, 1000),
     });
     const preview = body.slice(0, 140);
-    if (staffSide && booking.user && String(booking.user) !== String(req.user._id)) {
-      await notifyUser(booking.user, 'New message', preview, booking._id);
-    } else {
-      await notifyDesk('New message', `${req.user.name || 'A customer'}: ${preview}`, booking._id);
+    const sender = req.user.name || 'Someone';
+    if (role === 'customer') {
+      await notifyDesk('New message', `${sender}: ${preview}`, booking._id);
       await notifyStaffJob(booking, 'New message', preview);
+    } else {
+      // Desk or washer wrote: tell the customer, and the other side of the crew.
+      if (booking.user) await notifyUser(booking.user, 'New message', preview, booking._id);
+      if (role === 'staff') await notifyDesk('Washer message', `${sender}: ${preview}`, booking._id);
+      else await notifyStaffJob(booking, 'Desk message', preview);
     }
     return res.status(201).json({ success: true, data: message });
   } catch (error) {
@@ -696,6 +782,7 @@ module.exports = {
   updateBooking,
   createBooking,
   getMyBookings,
+  getMyBooking,
   cancelMyBooking,
   rescheduleMyBooking,
   rateMyBooking,
