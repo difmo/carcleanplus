@@ -11,15 +11,23 @@ const {
   deleteAccount,
   requestOtp,
   verifyOtp,
+  requestEmailOtp,
+  verifyEmailOtp,
+  listAuthMethods,
+  updateAuthMethods,
   forgotPassword,
   resetPassword,
 } = require('../controllers/authController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, admin } = require('../middleware/authMiddleware');
 
+router.get('/methods', listAuthMethods);
+router.put('/methods', protect, admin, updateAuthMethods);
 router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.post('/otp/request', requestOtp);
 router.post('/otp/verify', verifyOtp);
+router.post('/otp/email/request', requestEmailOtp);
+router.post('/otp/email/verify', verifyEmailOtp);
 router.post('/password/forgot', forgotPassword);
 router.post('/password/reset', resetPassword);
 router.post('/google', googleAuth);

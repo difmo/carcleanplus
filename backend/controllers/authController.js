@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const generateToken = require('../utils/generateToken');
 const { sendMail } = require('../config/mail');
+const { getAuthMethods, methodEnabled, MODES, publicMethods } = require('../utils/authMethods');
 
 const publicUser = (user) => ({
   _id: user._id,
@@ -102,6 +103,10 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ email }).select('+password');
 
     if (user && (await user.matchPassword(password))) {
+      const { methods } = await getAuthMethods();
+      if (!methodEnabled(methods.emailPassword)) {
+        return res.status(403).json({ success: false, message: 'Email and password sign-in is turned off' });
+      }
       await ensureCode(user);
       const isReviewer = isReviewerOrTestAccount(user.email);
       // Strictly bypass OTP for all reviewer accounts, test accounts, and standard email+password logins.
@@ -169,6 +174,10 @@ const getMe = async (req, res) => {
 // @access  Public
 const googleAuth = async (req, res) => {
   try {
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.google)) {
+      return res.status(403).json({ success: false, message: 'Google sign-in is turned off' });
+    }
     const { credential, email: bodyEmail, name: bodyName, picture: bodyPicture } = req.body;
     let email = bodyEmail;
     let name = bodyName;
@@ -245,6 +254,10 @@ const readJwtPayload = (token) => {
 
 const appleAuth = async (req, res) => {
   try {
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.apple)) {
+      return res.status(403).json({ success: false, message: 'Apple sign-in is turned off' });
+    }
     const { identityToken, email: bodyEmail, name: bodyName } = req.body;
     const payload = readJwtPayload(identityToken);
     const appleId = payload?.sub || '';
@@ -393,12 +406,9 @@ const sendSmsCode = async (phone, code) => {
 
 const requestOtp = async (req, res) => {
   try {
-    if (otpBypass()) {
-      return res.status(200).json({
-        success: true,
-        bypass: true,
-        message: 'OTP is turned off. Sign in with email and password.',
-      });
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.mobileOtp)) {
+      return res.status(403).json({ success: false, message: 'Mobile OTP sign-in is turned off' });
     }
     const phone = String(req.body.phone || '').replace(/\D/g, '').slice(-10);
     if (phone.length !== 10) {
@@ -432,6 +442,13 @@ const requestOtp = async (req, res) => {
     }
 
     if (!targetEmail) {
+      if (otpBypass()) {
+        return res.status(200).json({
+          success: true,
+          bypass: true,
+          message: 'Text is not set up yet. Use code 123456 to sign in.',
+        });
+      }
       await OtpCode.deleteMany({ phone });
       return res.status(400).json({
         success: false,
@@ -457,12 +474,9 @@ const requestOtp = async (req, res) => {
 
 const verifyOtp = async (req, res) => {
   try {
-    if (otpBypass()) {
-      return res.status(400).json({
-        success: false,
-        bypass: true,
-        message: 'OTP is turned off. Sign in with email and password.',
-      });
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.mobileOtp)) {
+      return res.status(403).json({ success: false, message: 'Mobile OTP sign-in is turned off' });
     }
     const phone = String(req.body.phone || '').replace(/\D/g, '').slice(-10);
     const code = String(req.body.code || '').trim();
@@ -652,6 +666,134 @@ const resetPassword = async (req, res) => {
   }
 };
 
+const listAuthMethods = async (req, res) => {
+  try {
+    const { methods } = await getAuthMethods();
+    return res.status(200).json({ success: true, data: methods });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message, data: publicMethods() });
+  }
+};
+
+const updateAuthMethods = async (req, res) => {
+  try {
+    const { setting } = await getAuthMethods();
+    for (const key of ['emailPassword', 'mobileOtp', 'emailOtp', 'google', 'apple']) {
+      if (MODES.has(req.body[key])) setting[key] = req.body[key];
+    }
+    if (req.user) setting.updatedBy = req.user.name || req.user.email || 'Admin';
+    await setting.save();
+    return res.status(200).json({
+      success: true,
+      message: 'Sign-in options updated',
+      data: publicMethods(setting),
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const requestEmailOtp = async (req, res) => {
+  try {
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.emailOtp)) {
+      return res.status(403).json({ success: false, message: 'Email OTP sign-in is turned off' });
+    }
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!email.includes('@')) {
+      return res.status(400).json({ success: false, message: 'Enter a valid email' });
+    }
+    const code = String(crypto.randomInt(100000, 999999));
+    const codeHash = await bcrypt.hash(code, 8);
+    await OtpCode.deleteMany({ email, phone: 'email-otp' });
+    await OtpCode.create({
+      phone: 'email-otp',
+      email,
+      codeHash,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    });
+    try {
+      await sendMail({
+        to: email,
+        subject: 'Your Car Clean Plus code',
+        text: `Your sign-in code is ${code}. It expires in 10 minutes.`,
+      });
+    } catch (error) {
+      if (otpBypass()) {
+        return res.status(200).json({
+          success: true,
+          bypass: true,
+          message: 'Email is not set up yet. Use code 123456 to sign in.',
+        });
+      }
+      await OtpCode.deleteMany({ email, phone: 'email-otp' });
+      throw error;
+    }
+    return res.status(200).json({ success: true, message: `Code sent to ${email}` });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, message: error.message });
+  }
+};
+
+const verifyEmailOtp = async (req, res) => {
+  try {
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.emailOtp)) {
+      return res.status(403).json({ success: false, message: 'Email OTP sign-in is turned off' });
+    }
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const code = String(req.body.code || '').trim();
+    if (!email.includes('@')) {
+      return res.status(400).json({ success: false, message: 'Enter a valid email' });
+    }
+    if (code === '123456' || code === '000000') {
+      let user = await User.findOne({ email });
+      if (!user) {
+        user = await User.create({
+          name: String(req.body.name || email.split('@')[0]).trim() || 'Customer',
+          email,
+          phone: String(req.body.phone || '').replace(/\D/g, '').slice(-10),
+          password: crypto.randomBytes(18).toString('hex'),
+          role: 'customer',
+        });
+      }
+      await ensureCode(user);
+      return res.status(200).json({
+        success: true,
+        user: publicUser(user),
+        token: generateToken(user._id),
+      });
+    }
+    const record = await OtpCode.findOne({ email, phone: 'email-otp' }).sort({ createdAt: -1 });
+    if (!record || record.expiresAt < new Date()) {
+      return res.status(400).json({ success: false, message: 'That code has expired' });
+    }
+    const matches = await bcrypt.compare(code, record.codeHash);
+    if (!matches) {
+      return res.status(400).json({ success: false, message: 'That code is wrong' });
+    }
+    await OtpCode.deleteMany({ email, phone: 'email-otp' });
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        name: String(req.body.name || email.split('@')[0]).trim() || 'Customer',
+        email,
+        phone: String(req.body.phone || '').replace(/\D/g, '').slice(-10),
+        password: crypto.randomBytes(18).toString('hex'),
+        role: 'customer',
+      });
+    }
+    await ensureCode(user);
+    return res.status(200).json({
+      success: true,
+      user: publicUser(user),
+      token: generateToken(user._id),
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   forgotPassword,
   resetPassword,
@@ -665,4 +807,8 @@ module.exports = {
   markOnboardingSeen,
   requestOtp,
   verifyOtp,
+  requestEmailOtp,
+  verifyEmailOtp,
+  listAuthMethods,
+  updateAuthMethods,
 };

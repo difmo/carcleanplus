@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { FiCalendar, FiHome, FiImage, FiLogOut, FiMail } from 'react-icons/fi';
+import { FiCalendar, FiHome, FiImage, FiLogOut, FiMail, FiShield } from 'react-icons/fi';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import img from '../../assets/carcleanplus.logo.jpeg';
@@ -41,6 +41,7 @@ const AdminLayout = () => {
     { name: 'Dashboard', path: '/admin', icon: <FiHome /> },
     { name: 'Bookings', path: '/admin/bookings', icon: <FiCalendar /> },
     { name: 'Festival Offers', path: '/admin/festivals', icon: <HiOutlineSparkles /> },
+    { name: 'Sign-in options', path: '/admin/auth-methods', icon: <FiShield /> },
     { name: 'Messages', path: '/admin/contacts', icon: <FiMail /> },
     { name: 'Gallery', path: '/admin/gallery', icon: <FiImage /> },
   ];
