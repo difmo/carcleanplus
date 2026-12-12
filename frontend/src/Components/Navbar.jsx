@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FiAlignJustify, FiCalendar, FiDroplet, FiHome, FiImage, FiLogIn, FiLogOut, FiPhone, FiSettings, FiTag, FiX } from 'react-icons/fi';
+import { FiAlignJustify, FiCalendar, FiDroplet, FiHome, FiImage, FiLogOut, FiPhone, FiSettings, FiTag, FiX } from 'react-icons/fi';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import img from "../assets/carcleanplus.logo.jpeg";
@@ -52,9 +52,7 @@ const Navbar = () => {
     { name: "Offer", icon: HiOutlineSparkles },
     { name: "Gallery", icon: FiImage },
     ...(isAdmin ? [{ name: "Admin Panel", icon: FiSettings, badge: "Admin" }] : []),
-    ...(currentUser 
-      ? [{ name: "Logout", icon: FiLogOut, isLogout: true }]
-      : [{ name: "Login", icon: FiLogIn }])
+    ...(currentUser ? [{ name: "Logout", icon: FiLogOut, isLogout: true }] : []),
   ];
 
   // Handle scroll effect and active section
@@ -138,12 +136,6 @@ const Navbar = () => {
 
     if (sectionName === "Admin Panel") {
       navigate("/admin");
-      setIsNavOpen(false);
-      return;
-    }
-
-    if (sectionName === "Login") {
-      navigate("/login");
       setIsNavOpen(false);
       return;
     }
