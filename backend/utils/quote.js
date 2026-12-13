@@ -2,12 +2,17 @@ const FestivalSetting = require('../models/FestivalSetting');
 const Promo = require('../models/Promo');
 const Booking = require('../models/Booking');
 const { getCatalog } = require('./catalogStore');
-const { defaultServices } = require('./defaultCatalog');
+const { defaultServices, defaultPlans, defaultPlus } = require('./defaultCatalog');
 const { findCity, cityList, distanceKm } = require('./cities');
+
+const discountNumber = (value) => {
+  const match = String(value ?? '').match(/\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : NaN;
+};
 
 const applyFestival = (prices, festival) => {
   if (!festival || !festival.isOfferActive) return prices.map((row) => ({ ...row }));
-  const discount = Number(festival.customDiscount);
+  const discount = discountNumber(festival.customDiscount);
   const offerPrice = Number(festival.customOfferPrice);
   return prices.map((row) => {
     let amount = Number(row.amount) || 0;
@@ -23,12 +28,14 @@ const applyFestival = (prices, festival) => {
 
 const isOn = (row) => row.active !== false;
 
+const asPlain = (row) => (typeof row?.toObject === 'function' ? row.toObject() : row);
+
 // Saved service rows win over the defaults, field by field.
 const mergeServices = (saved = []) => {
   const byName = new Map(defaultServices.map((row) => [row.name, { ...row }]));
   saved.forEach((row) => {
     if (!row || !row.name) return;
-    const plain = typeof row.toObject === 'function' ? row.toObject() : row;
+    const plain = asPlain(row);
     const base = byName.get(plain.name) || {};
     const next = { ...base };
     Object.entries(plain).forEach(([key, value]) => {
@@ -39,6 +46,40 @@ const mergeServices = (saved = []) => {
     byName.set(plain.name, next);
   });
   return Array.from(byName.values());
+};
+
+// Saved plan rows keep admin prices; defaults fill marketing flags and validity.
+const mergePlans = (saved = []) => {
+  const defaults = defaultPlans.map((row) => ({ ...row }));
+  if (!Array.isArray(saved) || saved.length === 0) return defaults;
+  return saved
+    .map((row) => {
+      const plain = asPlain(row);
+      if (!plain || !plain.name) return null;
+      const base = defaults.find((item) => item.name === plain.name) || {};
+      const next = { ...base };
+      Object.entries(plain).forEach(([key, value]) => {
+        if (key === '_id' || value === undefined || value === null) return;
+        next[key] = value;
+      });
+      return next;
+    })
+    .filter(Boolean);
+};
+
+const mergePlus = (saved) => {
+  const next = {
+    ...defaultPlus,
+    benefits: defaultPlus.benefits.map((row) => ({ ...row })),
+  };
+  if (!saved) return next;
+  const plain = asPlain(saved);
+  Object.entries(plain).forEach(([key, value]) => {
+    if (key === '_id' || value === undefined || value === null) return;
+    if (key === 'benefits' && Array.isArray(value) && value.length === 0) return;
+    next[key] = value;
+  });
+  return next;
 };
 
 // Real numbers for the service cards: bookings in the last 30 days and the
@@ -110,7 +151,8 @@ const presentCatalog = async ({ includeInactive = false, withStats = false } = {
       amount: row.amount,
       active: row.active !== false,
     })),
-    plans: catalog.plans,
+    plans: mergePlans(catalog.plans),
+    plus: mergePlus(catalog.plus),
     slotCapacity: catalog.slotCapacity,
     freeRadiusKm: catalog.freeRadiusKm,
     zoneKm: catalog.zoneKm,
@@ -232,4 +274,4 @@ const buildQuote = async ({
   };
 };
 
-module.exports = { presentCatalog, buildQuote, applyFestival };
+module.exports = { presentCatalog, buildQuote, applyFestival, discountNumber };

@@ -25,7 +25,7 @@ const METHODS = [
     key: 'google',
     title: 'Google',
     hint: 'Continue with Google on the app and website',
-    icon: <span className="font-black text-[#4285F4]">G</span>,
+    icon: <span className="font-normal text-[#4285F4]">G</span>,
   },
   {
     key: 'apple',
@@ -103,17 +103,17 @@ const AdminAuthMethods = () => {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-4xl mx-auto font-sans">
-      <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Sign-in options</h1>
-        <p className="text-sm text-gray-500 font-medium mt-1">
+    <div className="p-0 max-w-4xl mx-auto font-sans">
+      <div className="mb-4">
+        <h1 className="text-lg font-normal text-gray-900 tracking-tight">Sign-in options</h1>
+        <p className="text-sm text-gray-500 font-light mt-1">
           Choose which ways customers can sign in on the app. On and Optional both show the option; Off hides it.
         </p>
       </div>
 
       {message.text && (
         <div
-          className={`p-4 rounded-2xl mb-6 text-sm font-bold flex items-center gap-3 ${
+          className={`p-3 rounded-xl mb-3 text-sm font-normal flex items-center gap-3 ${
             message.type === 'success'
               ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
               : 'bg-red-50 text-red-800 border border-red-200'
@@ -125,19 +125,19 @@ const AdminAuthMethods = () => {
       )}
 
       {loading ? (
-        <p className="text-sm text-gray-500 font-medium">Loading…</p>
+        <p className="text-sm text-gray-500 font-light">Loading…</p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {METHODS.map((item) => (
             <div
               key={item.key}
-              className="bg-white border border-gray-100 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4"
+              className="bg-white border border-gray-100 rounded-xl p-3 md:p-5 flex flex-col md:flex-row md:items-center gap-3"
             >
               <div className="flex items-start gap-3 flex-1 min-w-0">
                 <span className="icon-circle shrink-0">{item.icon}</span>
                 <div className="min-w-0">
-                  <h2 className="font-extrabold text-gray-900 text-base">{item.title}</h2>
-                  <p className="text-xs text-gray-500 font-medium mt-0.5">{item.hint}</p>
+                  <h2 className="font-normal text-gray-900 text-base">{item.title}</h2>
+                  <p className="text-xs text-gray-500 font-light mt-0.5">{item.hint}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -149,7 +149,7 @@ const AdminAuthMethods = () => {
                       type="button"
                       title={mode.help}
                       onClick={() => setMode(item.key, mode.value)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold min-h-[40px] transition-all ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-normal min-h-[40px] transition-all ${
                         active
                           ? mode.value === 'off'
                             ? 'bg-gray-900 text-white'
@@ -170,7 +170,7 @@ const AdminAuthMethods = () => {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#1D4ED8] text-white text-sm font-bold hover:bg-[#1E40AF] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-sm font-normal hover:bg-[#1E40AF] disabled:opacity-60"
             >
               <FiSave />
               {saving ? 'Saving…' : 'Save sign-in options'}

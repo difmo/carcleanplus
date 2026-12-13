@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { FiArrowLeft, FiCalendar, FiCheckCircle, FiChevronRight, FiClock, FiHelpCircle, FiMapPin, FiMessageCircle, FiSearch, FiUser, FiX } from 'react-icons/fi';
 import { HiOutlineTruck } from 'react-icons/hi';
 import { useBooking } from '../../context/BookingContext';
-import { CAR_MODELS, SERVICES, CAR_CATEGORIES, getPrice } from '../../utils/pricingLogic';
+import { CAR_MODELS, CAR_CATEGORIES } from '../../utils/pricingLogic';
+import { durationLabel, useCatalog } from '../../context/CatalogContext';
 import { BASE_URL } from '../../utils/api';
 import CarVisualIcon, { getCarBodyType, getCarBodyLabel } from './CarVisualIcon';
 import bookingPhoto from '../../assets/wash car.png';
@@ -116,6 +117,7 @@ const isSlotBookedForDate = (slot, bookedList) => {
 
 const BookingModal = () => {
   const { bookingState, updateBooking, nextStep, prevStep, setStep, closeModal, resetBooking } = useBooking();
+  const catalog = useCatalog();
   const { isModalOpen, currentStep } = bookingState;
 
   const [searchCity, setSearchCity] = useState('');
@@ -898,34 +900,24 @@ const BookingModal = () => {
   );
 
   const renderStep5 = () => {
-    const category = bookingState.carModel?.category || 'STANDARD';
-    const packages = [
-      { 
-        id: SERVICES.BASIC, 
-        title: 'Basic Wash', 
-        desc: 'Basic = Outside',
-        time: '30 - 40 mins',
-        rating: '4.7', 
-        features: ['Exterior Wash', 'Wheel Cleaning', 'Tyre Shine', 'Drying'] 
-      },
-      { 
-        id: SERVICES.PREMIUM, 
-        title: 'Premium Wash', 
-        desc: 'Premium = Outside + Inside',
-        time: '45 - 60 mins',
-        rating: '4.9', 
-        popular: true,
-        features: ['Everything in Basic Plus', 'Interior Vacuum', 'Dashboard Cleaning', 'Mat Cleaning', 'Tyre & Rim Shine'] 
-      },
-      { 
-        id: SERVICES.COMPLETE, 
-        title: 'Complete Clean', 
-        desc: 'Complete = Full Deep Clean',
-        time: '60 - 90 mins',
-        rating: '4.8', 
-        features: ['Everything in Premium', 'Deep Interior Cleaning', 'Seat & Mat Cleaning', 'Interior Detailing', 'Air Freshener'] 
-      },
-    ];
+    const category = bookingState.carModel?.category || '';
+    const source = catalog.offered.length ? catalog.offered : catalog.services;
+    const packages = source.map((service) => {
+      const exact = category ? catalog.price(service.name, category) : 0;
+      const start = catalog.startingPrice(service.name);
+      const amount = exact || start.amount;
+      const rating = catalog.stats?.[service.name]?.rating;
+      return {
+        id: service.name,
+        title: service.title || service.name,
+        desc: service.tagline,
+        time: durationLabel(service.durationMins),
+        rating: rating ? Number(rating).toFixed(1) : '',
+        popular: service.popular,
+        features: (service.inclusions || []).slice(0, 4),
+        amount,
+      };
+    }).filter((pkg) => pkg.amount > 0);
 
     return (
       <div className="animate-fade-in relative flex flex-col h-full bg-gray-50/50 rounded-3xl p-5">
@@ -960,11 +952,13 @@ const BookingModal = () => {
                 </div>
                 <p className="text-[11px] text-gray-500 font-semibold mb-1">{pkg.desc}</p>
                 <div className="flex items-center gap-2 mt-0.5 mb-1">
-                  <div className="font-black text-gray-900 text-[16px]">₹{getPrice(category, pkg.id)}</div>
-                  <div className="bg-blue-100/80 px-1.5 py-0.5 rounded flex items-center gap-1">
-                    <span className="text-[#1D4ED8] text-[9px]">★</span>
-                    <span className="font-bold text-gray-900 text-[10px]">{pkg.rating}</span>
-                  </div>
+                  <div className="font-black text-gray-900 text-[16px]">₹{pkg.amount}</div>
+                  {pkg.rating && (
+                    <div className="bg-blue-100/80 px-1.5 py-0.5 rounded flex items-center gap-1">
+                      <span className="text-[#1D4ED8] text-[9px]">★</span>
+                      <span className="font-bold text-gray-900 text-[10px]">{pkg.rating}</span>
+                    </div>
+                  )}
                   <span className="text-[10px] text-gray-400 font-medium">({pkg.time})</span>
                 </div>
                 <ul className="space-y-0.5">

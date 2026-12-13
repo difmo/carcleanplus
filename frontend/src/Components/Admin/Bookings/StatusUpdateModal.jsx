@@ -75,14 +75,14 @@ const StatusUpdateModal = ({ booking, onClose, onUpdateSuccess }) => {
   const statuses = ['pending', 'confirmed', 'completed', 'cancelled', 'lead'];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm sm:max-w-md my-auto max-h-[92vh] flex flex-col overflow-hidden animate-fade-in border border-gray-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-3 overflow-y-auto">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm sm:max-w-md my-auto max-h-[92vh] flex flex-col overflow-hidden animate-fade-in border border-gray-100">
         
         {/* Header - Compact */}
-        <div className="bg-gray-50/90 px-4 py-2.5 sm:px-5 sm:py-3 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div className="bg-gray-50/90 px-3 py-2.5 sm:px-3.5 sm:py-2 border-b border-gray-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-[#1D4ED8]" />
-            <h2 className="text-sm sm:text-base font-bold text-gray-900">Update Booking Status</h2>
+            <h2 className="text-sm sm:text-base font-normal text-gray-900">Update Booking Status</h2>
           </div>
           <button 
             type="button"
@@ -95,18 +95,18 @@ const StatusUpdateModal = ({ booking, onClose, onUpdateSuccess }) => {
         </div>
 
         {/* Content Body - Scrollable if tight screen */}
-        <div className="p-3.5 sm:p-4 overflow-y-auto space-y-2.5">
+        <div className="p-3.5 sm:p-3 overflow-y-auto space-y-2.5">
           {/* Customer / Booking Summary Pill */}
           <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-100 flex items-center justify-between text-xs">
             <div>
-              <span className="text-gray-500 font-medium">Booking: </span>
-              <span className="font-mono font-bold text-gray-900">#{booking._id.slice(-6)}</span>
+              <span className="text-gray-500 font-light">Booking: </span>
+              <span className="font-mono font-normal text-gray-900">#{booking._id.slice(-6)}</span>
               <span className="text-gray-400 mx-1.5">•</span>
-              <span className="font-bold text-gray-800">
+              <span className="font-normal text-gray-800">
                 {booking.customerDetails?.fullName || booking.customerDetails?.mobile || 'Customer'}
               </span>
             </div>
-            <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border ${
+            <span className={`text-[10px] font-normal uppercase px-2 py-0.5 rounded-md border ${
               STATUS_CONFIG[currentBookingStatus]?.badgeClass || 'bg-gray-100 text-gray-700'
             }`}>
               Current: {currentBookingStatus}
@@ -114,7 +114,7 @@ const StatusUpdateModal = ({ booking, onClose, onUpdateSuccess }) => {
           </div>
 
           {error && (
-            <div className="p-2.5 bg-red-50 text-red-600 rounded-xl text-xs font-bold border border-red-100 flex items-start gap-2">
+            <div className="p-2.5 bg-red-50 text-red-600 rounded-xl text-xs font-normal border border-red-100 flex items-start gap-2">
               <FiAlertCircle className="shrink-0 text-red-500 mt-0.5" />
               <span className="leading-tight">{error}</span>
             </div>
@@ -145,13 +145,13 @@ const StatusUpdateModal = ({ booking, onClose, onUpdateSuccess }) => {
                     />
                     <div className="flex items-center gap-2">
                       {config.icon}
-                      <span className="font-bold text-gray-900 text-xs uppercase tracking-wide">
+                      <span className="font-normal text-gray-900 text-xs uppercase tracking-wide">
                         {config.label}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-[11px] text-gray-400 font-medium hidden sm:inline">
+                  <span className="text-[11px] text-gray-400 font-light hidden sm:inline">
                     {config.desc}
                   </span>
                 </label>
@@ -161,12 +161,12 @@ const StatusUpdateModal = ({ booking, onClose, onUpdateSuccess }) => {
         </div>
 
         {/* Footer - Compact */}
-        <div className="bg-gray-50/90 px-4 py-2.5 border-t border-gray-100 flex justify-end gap-2 shrink-0">
+        <div className="bg-gray-50/90 px-3 py-2.5 border-t border-gray-100 flex justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-3.5 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-3.5 py-1.5 text-xs font-normal text-gray-600 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </button>
@@ -174,7 +174,7 @@ const StatusUpdateModal = ({ booking, onClose, onUpdateSuccess }) => {
             type="button"
             onClick={handleSave}
             disabled={loading || status === currentBookingStatus}
-            className="flex items-center gap-1.5 px-4 py-1.5 bg-[#1D4ED8] text-white text-xs font-bold rounded-lg hover:bg-[#003380] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1D4ED8] text-white text-xs font-normal rounded-lg hover:bg-[#003380] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
           >
             {loading ? <FiLoader className="animate-spin text-xs" /> : <FiSave className="text-xs" />}
             <span>{loading ? 'Updating...' : 'Save Status'}</span>

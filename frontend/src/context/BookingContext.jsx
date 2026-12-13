@@ -1,11 +1,22 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
 import { getPrice } from '../utils/pricingLogic';
+import { useCatalog } from './CatalogContext';
 
 const BookingContext = createContext();
 
 export const useBooking = () => useContext(BookingContext);
 
 export const BookingProvider = ({ children }) => {
+  const catalog = useCatalog();
+  const catalogRef = useRef(catalog);
+  catalogRef.current = catalog;
+
+  const chargeFor = (category, service) => {
+    const live = catalogRef.current.price(service, category);
+    if (live > 0) return live;
+    return getPrice(category, service);
+  };
+
   const [bookingState, setBookingState] = useState({
     bookingId: null,
     name: '',
@@ -32,7 +43,7 @@ export const BookingProvider = ({ children }) => {
       if (key === 'carModel' || key === 'service' || key === 'providesWaterElectricity') {
         const category = newState.carModel?.category;
         const service = newState.service;
-        const basePrice = service ? getPrice(category, service) : 0;
+        const basePrice = service ? chargeFor(category, service) : 0;
         newState.servicePrice = basePrice;
         const discount = newState.providesWaterElectricity ? 100 : 0;
         newState.discount = discount;
@@ -70,7 +81,7 @@ export const BookingProvider = ({ children }) => {
       }
       if (service) {
         newState.service = service;
-        const basePrice = getPrice(car?.category, service);
+        const basePrice = chargeFor(car?.category, service);
         newState.servicePrice = basePrice;
         const discount = newState.providesWaterElectricity ? 100 : 0;
         newState.discount = discount;
@@ -86,6 +97,22 @@ export const BookingProvider = ({ children }) => {
     });
   };
   
+  useEffect(() => {
+    if (!catalog.ready) return;
+    setBookingState((prev) => {
+      if (!prev.service) return prev;
+      const basePrice = catalog.price(prev.service, prev.carModel?.category) || getPrice(prev.carModel?.category, prev.service);
+      const discount = prev.providesWaterElectricity ? 100 : 0;
+      if (prev.servicePrice === basePrice && prev.finalPrice === Math.max(0, basePrice - discount)) return prev;
+      return {
+        ...prev,
+        servicePrice: basePrice,
+        discount,
+        finalPrice: Math.max(0, basePrice - discount),
+      };
+    });
+  }, [catalog]);
+
   const closeModal = () => setBookingState(prev => ({ ...prev, isModalOpen: false }));
 
   const resetBooking = () => {

@@ -1,5 +1,6 @@
 const Contact = require('../models/Contact');
 const transporter = require('../config/mail');
+const { looksLikeSpam } = require('../utils/contactSpam');
 
 // Create Contact Enquiry
 const createContact = async (req, res) => {
@@ -9,7 +10,10 @@ const createContact = async (req, res) => {
       email,
       phone,
       subject,
-      message
+      message,
+      website,
+      company,
+      honeypot,
     } = req.body;
 
     // Validate required fields
@@ -17,6 +21,24 @@ const createContact = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Please provide all required fields'
+      });
+    }
+
+    const spamCheck = looksLikeSpam({
+      name,
+      email,
+      phone,
+      subject,
+      message,
+      website,
+      company,
+      honeypot,
+    });
+    if (spamCheck.spam) {
+      // Soft-accept so bots do not keep retrying, but do not store or email.
+      return res.status(201).json({
+        success: true,
+        message: 'Enquiry submitted successfully',
       });
     }
 

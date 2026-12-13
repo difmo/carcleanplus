@@ -87,13 +87,58 @@ const updateUserRole = async (req, res) => {
   }
 };
 
+const { looksLikeSpam } = require('../utils/contactSpam');
+
 // @desc    Get all contact messages
 // @route   GET /api/admin/contacts
 // @access  Private/Admin
 const getContacts = async (req, res) => {
   try {
     const contacts = await Contact.find({}).sort({ createdAt: -1 });
-    res.status(200).json({ success: true, count: contacts.length, data: contacts });
+    const data = contacts.map((row) => {
+      const item = row.toObject();
+      const check = looksLikeSpam(item);
+      return { ...item, spam: check.spam, spamReasons: check.reasons };
+    });
+    res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Delete one contact message
+// @route   DELETE /api/admin/contacts/:id
+// @access  Private/Admin
+const deleteContact = async (req, res) => {
+  try {
+    const contact = await Contact.findByIdAndDelete(req.params.id);
+    if (!contact) {
+      return res.status(404).json({ success: false, message: 'Enquiry not found' });
+    }
+    res.status(200).json({ success: true, message: 'Enquiry deleted' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Delete junk / bot contact messages
+// @route   DELETE /api/admin/contacts/spam
+// @access  Private/Admin
+const purgeSpamContacts = async (req, res) => {
+  try {
+    const contacts = await Contact.find({});
+    const spamIds = contacts
+      .filter((row) => looksLikeSpam(row).spam)
+      .map((row) => row._id);
+    if (!spamIds.length) {
+      return res.status(200).json({ success: true, deleted: 0, message: 'No spam found' });
+    }
+    const result = await Contact.deleteMany({ _id: { $in: spamIds } });
+    res.status(200).json({
+      success: true,
+      deleted: result.deletedCount || 0,
+      message: `Removed ${result.deletedCount || 0} spam enquiries`,
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -195,6 +240,8 @@ module.exports = {
   getUserById,
   updateUserRole,
   getContacts,
+  deleteContact,
+  purgeSpamContacts,
   getDashboardStats,
   getTransactions
 };

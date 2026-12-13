@@ -2,10 +2,7 @@ import React, { useEffect } from 'react';
 import { FiCheck, FiClock, FiDroplet, FiShield } from 'react-icons/fi';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import { useBooking } from '../../context/BookingContext';
-import { SERVICES } from '../../utils/pricingLogic';
-import basicWash from '../../assets/basic wash.png';
-import interiorImg from '../../assets/Interior Cleaning.png';
-import completeImg from '../../assets/Complete Detailing.png';
+import { durationLabel, useCatalog } from '../../context/CatalogContext';
 import WaterElectricityPromoBanner from '../WaterElectricityPromoBanner';
 import MonthlyMembership from '../MonthlyMembership';
 
@@ -15,62 +12,25 @@ const PricingPage = () => {
   }, []);
 
   const { openModal } = useBooking();
+  const { offered, ready, startingPrice } = useCatalog();
 
-  const packages = [
-    {
-      id: SERVICES.BASIC,
-      name: 'Basic Wash',
-      price: '299',
-      desc: 'Exterior Foam Wash & Quick Shine',
-      image: basicWash,
-      features: [
-        'High-Pressure Exterior Foam Wash',
-        'Alloy Wheel & Rim Cleaning',
-        'Tyre Dressing & Long-Lasting Shine',
-        'Scratch-Free Microfiber Hand Drying',
-        'Exterior Glass & Mirror Wipe'
-      ],
-      time: '30 - 40 mins',
-      popular: false,
-      accentColor: 'border-gray-200'
-    },
-    {
-      id: SERVICES.PREMIUM,
-      name: 'Premium Wash',
-      price: '499',
-      desc: 'Complete Inside + Outside Clean',
-      image: interiorImg,
-      features: [
-        'Everything in Basic Wash',
-        'Deep High-Power Interior Vacuum',
-        'Dashboard & Console Dressing',
-        'Foot Mat Deep Scrubbing & Wash',
-        'Door Panels & Boot Vacuuming',
-        'UV Protectant Conditioning'
-      ],
-      time: '45 - 60 mins',
-      popular: true,
-      accentColor: 'border-[#1D4ED8]'
-    },
-    {
-      id: SERVICES.COMPLETE,
-      name: 'Complete Clean',
-      price: '699',
-      desc: 'Deep Interior Spa & Exterior Wax',
-      image: completeImg,
-      features: [
-        'Everything in Premium Wash',
-        'Seat Upholstery Foam Shampoo',
-        'Roof Liner & Carpet Dry Clean',
-        'AC Vent Sanitization & Steam Spray',
-        'High-Gloss Liquid Carnauba Wax',
-        'Premium Long-Lasting Aroma Spray'
-      ],
-      time: '60 - 90 mins',
-      popular: false,
-      accentColor: 'border-gray-200'
-    }
-  ];
+  const popularCount = offered.filter((service) => service.popular).length;
+  const packages = (ready ? offered : []).map((service) => {
+    const tag = startingPrice(service.name);
+    const featured = popularCount === 1 && service.popular;
+    return {
+      id: service.name,
+      name: service.title || service.name,
+      price: tag.amount ? String(tag.amount) : '',
+      before: tag.before > tag.amount ? tag.before : 0,
+      desc: service.tagline,
+      image: service.image,
+      features: service.inclusions || [],
+      time: durationLabel(service.durationMins),
+      popular: featured,
+      accentColor: featured ? 'border-[#1D4ED8]' : 'border-gray-200',
+    };
+  });
 
   return (
     <div className="bg-gradient-to-b from-blue-50/40 via-white to-gray-50 min-h-screen pt-32 sm:pt-36 md:pt-40 pb-20 relative overflow-hidden font-sans">
@@ -127,9 +87,12 @@ const PricingPage = () => {
                 </div>
                 <p className="text-xs text-gray-500 font-medium mb-3">{pkg.desc}</p>
                 
-                <div className="flex items-baseline gap-1 pt-2 border-t border-gray-100">
+                <div className="flex items-baseline gap-2 pt-2 border-t border-gray-100">
                   <span className="text-xs font-bold text-gray-400">Starting from</span>
                   <span className="text-3xl font-black text-gray-900 tracking-tight">₹{pkg.price}</span>
+                  {pkg.before > 0 && (
+                    <span className="text-sm text-gray-400 line-through font-semibold">₹{pkg.before}</span>
+                  )}
                 </div>
 
                 {/* Water & Electricity Discount Tag (Client Point 2) */}

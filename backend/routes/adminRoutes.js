@@ -5,6 +5,8 @@ const {
   getUserById,
   updateUserRole,
   getContacts,
+  deleteContact,
+  purgeSpamContacts,
   getDashboardStats,
   getTransactions
 } = require('../controllers/adminController');
@@ -114,5 +116,33 @@ router.route('/payroll/:id/paid')
 // Contact Admin Routes
 router.route('/contacts')
   .get(admin, getContacts);
+router.route('/contacts/spam')
+  .delete(admin, purgeSpamContacts);
+router.route('/contacts/:id')
+  .delete(admin, deleteContact);
+
+router.route('/notification-settings')
+  .get(admin, wrap(async (req, res) => {
+    const { getNotificationSettings } = require('../utils/notificationSettings');
+    const { rules } = await getNotificationSettings();
+    res.status(200).json({ success: true, data: rules });
+  }))
+  .put(admin, wrap(async (req, res) => {
+    const { getNotificationSettings, publicSettings } = require('../utils/notificationSettings');
+    const { setting } = await getNotificationSettings();
+    for (const key of ['appOnBooking', 'emailOnBooking', 'notifyAdmins', 'notifyStaff']) {
+      if (typeof req.body[key] === 'boolean') setting[key] = req.body[key];
+    }
+    if (typeof req.body.emailRecipients === 'string') {
+      setting.emailRecipients = req.body.emailRecipients.trim();
+    }
+    if (req.user) setting.updatedBy = req.user.name || req.user.email || 'Admin';
+    await setting.save();
+    res.status(200).json({
+      success: true,
+      message: 'Notification rules saved',
+      data: publicSettings(setting),
+    });
+  }));
 
 module.exports = router;

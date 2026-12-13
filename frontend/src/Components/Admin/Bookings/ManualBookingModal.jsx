@@ -191,20 +191,20 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto font-sans animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 overflow-y-auto font-sans animate-fade-in">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-6 border border-gray-100 flex flex-col max-h-[92vh]">
         
         {/* Header with Mode Switcher */}
         <div className="bg-gray-50/80 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-sm ${activeTab === 'phone' ? 'bg-[#1D4ED8]' : 'bg-amber-600'}`}>
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-sm ${activeTab === 'phone' ? 'bg-[#1D4ED8]' : 'bg-amber-600'}`}>
               {activeTab === 'phone' ? <FiPhone /> : <FiSlash />}
             </div>
             <div>
-              <h2 className="text-lg font-black text-gray-900 tracking-tight">
+              <h2 className="text-lg font-normal text-gray-900 tracking-tight">
                 {activeTab === 'phone' ? 'Manual Phone Booking' : 'Block Slot / Maintenance'}
               </h2>
-              <p className="text-[12px] text-gray-500 font-medium">
+              <p className="text-[12px] text-gray-500 font-light">
                 {activeTab === 'phone' 
                   ? 'Offline or phone-order customer slot reservation' 
                   : 'Temporarily disable slots on the website'}
@@ -225,7 +225,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
           <button
             type="button"
             onClick={() => { setActiveTab('phone'); setError(null); }}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-normal flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'phone'
                 ? 'bg-blue-50 text-[#1D4ED8] border-2 border-[#1D4ED8]/30 shadow-xs'
                 : 'bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100'
@@ -238,7 +238,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
           <button
             type="button"
             onClick={() => { setActiveTab('block'); setError(null); }}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-normal flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'block'
                 ? 'bg-amber-50 text-amber-700 border-2 border-amber-500/30 shadow-xs'
                 : 'bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100'
@@ -250,29 +250,29 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto px-6 py-4 space-y-4 flex-1 custom-scrollbar">
+        <form onSubmit={handleSubmit} className="overflow-y-auto px-6 py-4 space-y-3 flex-1 custom-scrollbar">
           
           {error && (
-            <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-bold border border-red-100 flex items-center gap-2">
+            <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-normal border border-red-100 flex items-center gap-2">
               <FiAlertTriangle className="shrink-0 text-red-500" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Date & Slot Section (Common for both) */}
-          <div className="bg-gradient-to-r from-blue-50/50 to-indigo-50/40 p-4 rounded-2xl border border-blue-100/80 space-y-3">
+          <div className="bg-gradient-to-r from-blue-50/50 to-indigo-50/40 p-3 rounded-xl border border-blue-100/80 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+              <span className="text-xs font-normal uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
                 <FiCalendar className="text-[#1D4ED8]" /> 1. Select Date & Slot
               </span>
               {checkingSlots && (
-                <span className="text-[10px] text-[#1D4ED8] font-bold animate-pulse">Checking slot availability...</span>
+                <span className="text-[10px] text-[#1D4ED8] font-normal animate-pulse">Checking slot availability...</span>
               )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1">
                   Booking Date
                 </label>
                 <input
@@ -281,13 +281,13 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-normal text-gray-800 focus:outline-none focus:border-[#1D4ED8]"
                 />
               </div>
 
               {activeTab === 'block' && (
                 <div className="flex items-end pb-1">
-                  <label className="flex items-center gap-2 text-xs font-bold text-gray-800 cursor-pointer select-none bg-white px-3 py-2.5 border border-amber-200 rounded-xl w-full">
+                  <label className="flex items-center gap-2 text-xs font-normal text-gray-800 cursor-pointer select-none bg-white px-3 py-2.5 border border-amber-200 rounded-xl w-full">
                     <input
                       type="checkbox"
                       checked={blockAllDay}
@@ -302,9 +302,9 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
 
             {!blockAllDay && (
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1.5 flex items-center justify-between">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1.5 flex items-center justify-between">
                   <span>Available Time Slots ({bookedSlotsOnDate.length} booked)</span>
-                  <span className="text-[10px] font-medium text-gray-500">Red = Already booked/blocked</span>
+                  <span className="text-[10px] font-light text-gray-500">Red = Already booked/blocked</span>
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {TIME_SLOTS.map((slot) => {
@@ -316,7 +316,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                         key={slot.id}
                         type="button"
                         onClick={() => setTimeSlot(slot.id)}
-                        className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all flex flex-col items-center justify-center cursor-pointer ${
+                        className={`py-2 px-2 rounded-xl text-xs font-normal border transition-all flex flex-col items-center justify-center cursor-pointer ${
                           taken
                             ? 'bg-red-50 text-red-700 border-red-200 hover:border-red-300'
                             : isSelected
@@ -327,7 +327,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                         }`}
                       >
                         <span className={taken ? 'line-through' : ''}>{slot.label}</span>
-                        <span className={`text-[9px] font-extrabold tracking-wider uppercase mt-0.5 ${
+                        <span className={`text-[9px] font-normal tracking-wider uppercase mt-0.5 ${
                           taken 
                             ? 'text-red-600' 
                             : isSelected 
@@ -347,13 +347,13 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
           {/* TAB 1: PHONE BOOKING DETAILS */}
           {activeTab === 'phone' && (
             <div className="space-y-3.5">
-              <div className="text-xs font-black uppercase tracking-wider text-gray-800 flex items-center gap-1.5 border-b border-gray-100 pb-1">
+              <div className="text-xs font-normal uppercase tracking-wider text-gray-800 flex items-center gap-1.5 border-b border-gray-100 pb-1">
                 <FiUser className="text-[#1D4ED8]" /> 2. Customer & Vehicle Details
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Customer Full Name *
                   </label>
                   <input
@@ -362,12 +362,12 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                     placeholder="e.g. Ramesh Kumar"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-light text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Customer Mobile Number *
                   </label>
                   <input
@@ -377,14 +377,14 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                     placeholder="10-digit mobile number"
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-light text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Vehicle Model Name
                   </label>
                   <input
@@ -392,18 +392,18 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                     placeholder="e.g. Honda City / Hyundai Creta"
                     value={carName}
                     onChange={(e) => setCarName(e.target.value)}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-light text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Car Body Category
                   </label>
                   <select
                     value={carCategory}
                     onChange={(e) => setCarCategory(e.target.value)}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-normal text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
                   >
                     {CAR_BODY_CATEGORIES.map(cat => (
                       <option key={cat.id} value={cat.id}>{cat.label}</option>
@@ -412,18 +412,18 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                 </div>
               </div>
 
-              <div className="text-xs font-black uppercase tracking-wider text-gray-800 flex items-center gap-1.5 border-b border-gray-100 pb-1 pt-1">
+              <div className="text-xs font-normal uppercase tracking-wider text-gray-800 flex items-center gap-1.5 border-b border-gray-100 pb-1 pt-1">
                 <FiMapPin className="text-[#1D4ED8]" /> 3. Service & Location
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1">
                   Service Package
                 </label>
                 <select
                   value={service}
                   onChange={(e) => setService(e.target.value)}
-                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
+                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-normal text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
                 >
                   {SERVICES_LIST.map(s => (
                     <option key={s} value={s}>{s}</option>
@@ -433,13 +433,13 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Lucknow Service Area
                   </label>
                   <select
                     value={area}
                     onChange={(e) => setArea(e.target.value)}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-normal text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
                   >
                     {LUCKNOW_AREAS.map(a => (
                       <option key={a} value={a}>{a}</option>
@@ -448,7 +448,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     House / Plot / Landmark (Optional)
                   </label>
                   <input
@@ -456,36 +456,36 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                     placeholder="e.g. Flat 302, Green Apartments"
                     value={specificAddress}
                     onChange={(e) => setSpecificAddress(e.target.value)}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-light text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Price Agreed (₹)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-bold">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-normal">₹</span>
                     <input
                       type="number"
                       value={finalPrice}
                       onChange={(e) => setFinalPrice(e.target.value)}
-                      className="w-full bg-white border border-gray-200 pl-7 pr-3 py-2 rounded-xl text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
+                      className="w-full bg-white border border-gray-200 pl-7 pr-3 py-2 rounded-xl text-xs font-normal text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
                       placeholder="Amount in Rupees"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  <label className="block text-[11px] font-normal text-gray-700 mb-1">
                     Payment Method
                   </label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
+                    className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-normal text-gray-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
                   >
                     <option value="Cash">Cash on Service (Recommended)</option>
                     <option value="UPI">UPI / QR Code</option>
@@ -495,7 +495,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1">
                   Call Notes / Special Instructions
                 </label>
                 <textarea
@@ -503,7 +503,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                   placeholder="e.g. Customer wants technician to call before arrival at main gate"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-light text-gray-900 focus:outline-none focus:border-[#1D4ED8]"
                 />
               </div>
             </div>
@@ -511,12 +511,12 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
 
           {/* TAB 2: BLOCK SLOT DETAILS */}
           {activeTab === 'block' && (
-            <div className="space-y-4">
-              <div className="text-xs font-black uppercase tracking-wider text-amber-800 flex items-center gap-1.5 border-b border-amber-100 pb-1">
+            <div className="space-y-3">
+              <div className="text-xs font-normal uppercase tracking-wider text-amber-800 flex items-center gap-1.5 border-b border-amber-100 pb-1">
                 <FiLock className="text-amber-600" /> 2. Reason for Blocking Slot
               </div>
 
-              <div className="p-3 bg-amber-50/60 border border-amber-200 rounded-2xl text-xs text-amber-900 flex items-start gap-2.5">
+              <div className="p-3 bg-amber-50/60 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
                 <FiInfo className="text-amber-600 shrink-0 text-base mt-0.5" />
                 <p className="leading-relaxed">
                   Jab aap slot block karenge, toh website par us slot ke upar line khich jayegi aur <strong>"Not Available"</strong> dikhega. Koi bhi customer online use book nahi kar payega.
@@ -524,7 +524,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1.5">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1.5">
                   Choose Common Reason
                 </label>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -533,7 +533,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                       key={r}
                       type="button"
                       onClick={() => { setBlockReason(r); setCustomReason(''); }}
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
+                      className={`text-[11px] font-normal px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
                         blockReason === r && !customReason
                           ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
                           : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
@@ -544,7 +544,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                   ))}
                 </div>
 
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1">
                   Or Custom Reason / Remark
                 </label>
                 <input
@@ -552,18 +552,18 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
                   placeholder="e.g. VIP Booking offline or festival rush"
                   value={customReason}
                   onChange={(e) => setCustomReason(e.target.value)}
-                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-amber-600"
+                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-light text-gray-900 focus:outline-none focus:border-amber-600"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                <label className="block text-[11px] font-normal text-gray-700 mb-1">
                   Applicable Area (Optional)
                 </label>
                 <select
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
-                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-amber-600 cursor-pointer"
+                  className="w-full bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs font-normal text-gray-800 focus:outline-none focus:border-amber-600 cursor-pointer"
                 >
                   <option value="All Lucknow Centers">All Lucknow Centers</option>
                   {LUCKNOW_AREAS.map(a => (
@@ -579,7 +579,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl text-xs font-normal text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -587,7 +587,7 @@ const ManualBookingModal = ({ isOpen, onClose, onSuccess, initialMode = 'phone' 
             <button
               type="submit"
               disabled={loading}
-              className={`px-6 py-2.5 rounded-xl text-xs font-black text-white shadow-md transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-6 py-2.5 rounded-xl text-xs font-normal text-white shadow-md transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'phone'
                   ? 'bg-[#1D4ED8] hover:bg-[#003380] shadow-blue-500/20'
                   : 'bg-amber-600 hover:bg-amber-700 shadow-amber-500/20'

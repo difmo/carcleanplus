@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -43,6 +43,41 @@
 
   .card-premium {
     @apply bg-white rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-premium;
+  }
+
+  /* Compact admin shell: thin type + tighter spacing */
+  .admin-ui {
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  .admin-ui :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 400;
+  }
+
+  .admin-ui :where(.font-black, .font-extrabold) {
+    font-weight: 400 !important;
+  }
+
+  .admin-ui :where(.font-bold, .font-semibold) {
+    font-weight: 400 !important;
+  }
+
+  .admin-ui :where(.font-medium) {
+    font-weight: 300 !important;
+  }
+
+  .admin-ui .icon-circle {
+    @apply h-8 w-8;
+  }
+
+  .admin-ui .photo-frame {
+    @apply rounded-xl;
+  }
+
+  .admin-ui svg[stroke="currentColor"] {
+    width: 16px;
+    height: 16px;
   }
 }
 

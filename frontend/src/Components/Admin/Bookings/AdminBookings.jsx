@@ -109,10 +109,10 @@ const AdminBookings = () => {
       confirmed: 'bg-blue-100 text-[#1D4ED8] border-blue-200',
       completed: 'bg-green-100 text-green-800 border-green-200',
       cancelled: 'bg-red-100 text-red-800 border-red-200',
-      blocked: 'bg-amber-100 text-amber-900 border-amber-300 font-extrabold'
+      blocked: 'bg-amber-100 text-amber-900 border-amber-300 font-normal'
     };
     return (
-      <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border inline-flex items-center gap-1 ${colors[s] || colors.pending}`}>
+      <span className={`px-2.5 py-1 rounded-full text-[11px] font-normal uppercase tracking-wider border inline-flex items-center gap-1 ${colors[s] || colors.pending}`}>
         {s === 'blocked' && <FiLock className="text-[10px]" />}
         {s}
       </span>
@@ -123,16 +123,16 @@ const AdminBookings = () => {
     <div className="flex flex-col h-full font-sans">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-bold animate-fade-in">
+        <div className="fixed top-5 right-5 z-50 bg-emerald-600 text-white px-3 py-2 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-normal animate-fade-in">
           <FiCheckCircle className="text-base text-emerald-200" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">Bookings Management</h1>
+          <h1 className="text-lg font-normal text-gray-900 tracking-tight">Bookings Management</h1>
           <p className="text-gray-500 text-xs sm:text-sm mt-0.5">Manage customer bookings, phone reservations, and block service slots</p>
         </div>
 
@@ -144,7 +144,7 @@ const AdminBookings = () => {
               setManualModalMode('phone');
               setManualModalOpen(true);
             }}
-            className="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#003380] text-white font-bold text-xs shadow-md shadow-blue-500/20 hover:shadow-lg transition-all flex items-center gap-2 active:scale-98 cursor-pointer"
+            className="px-3 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#003380] text-white font-light text-xs shadow-sm transition-all flex items-center gap-2 cursor-pointer"
           >
             <FiPhone className="text-xs" />
             <span>+ New Phone Booking</span>
@@ -156,7 +156,7 @@ const AdminBookings = () => {
               setManualModalMode('block');
               setManualModalOpen(true);
             }}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold text-xs shadow-md shadow-amber-600/20 hover:shadow-lg transition-all flex items-center gap-2 active:scale-98 cursor-pointer"
+            className="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-light text-xs shadow-sm transition-all flex items-center gap-2 cursor-pointer"
           >
             <FiSlash className="text-xs" />
             <span>Block Slot / Off-Day</span>
@@ -165,7 +165,7 @@ const AdminBookings = () => {
       </div>
 
       {/* Filters & Search Bar */}
-      <div className="bg-white p-3.5 rounded-2xl shadow-xs border border-gray-100 mb-5 flex flex-col md:flex-row gap-3 items-center justify-between">
+      <div className="bg-white p-2.5 rounded-xl border border-gray-100 mb-3 flex flex-col md:flex-row gap-2.5 items-center justify-between">
         <div className="relative w-full md:w-80">
           <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
           <input
@@ -173,7 +173,7 @@ const AdminBookings = () => {
             placeholder="Search by customer, phone, car, area, date..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-9 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white text-xs font-medium w-full"
+            className="pl-9 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white text-xs font-light w-full"
           />
         </div>
 
@@ -183,7 +183,7 @@ const AdminBookings = () => {
             <select
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
-              className="pl-3 pr-7 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-xs font-bold text-gray-700 cursor-pointer w-full"
+              className="pl-3 pr-7 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-xs font-normal text-gray-700 cursor-pointer w-full"
             >
               <option value="All">All Sources</option>
               <option value="Website">🌐 Website</option>
@@ -198,7 +198,7 @@ const AdminBookings = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="pl-8 pr-7 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-xs font-bold text-gray-700 cursor-pointer w-full"
+              className="pl-8 pr-7 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-xs font-normal text-gray-700 cursor-pointer w-full"
             >
               <option value="All">All Statuses</option>
               <option value="Confirmed">Confirmed</option>
@@ -212,19 +212,19 @@ const AdminBookings = () => {
       </div>
 
       {/* Main Table Area */}
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-100 flex-1 flex flex-col overflow-hidden">
+      <div className="bg-white rounded-xl shadow-xs border border-gray-100 flex-1 flex flex-col overflow-hidden">
         {loading ? (
           <div className="flex flex-col items-center justify-center flex-1 py-20 text-gray-400">
             <FiLoader className="animate-spin text-3xl mb-3 text-[#1D4ED8]" />
-            <p className="font-bold text-xs">Loading bookings & slots...</p>
+            <p className="font-normal text-xs">Loading bookings & slots...</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center flex-1 py-20 text-red-500">
             <FiAlertTriangle className="text-3xl mb-3" />
-            <p className="font-bold text-sm">{error}</p>
+            <p className="font-normal text-sm">{error}</p>
             <button 
               onClick={fetchBookings}
-              className="mt-3 px-4 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+              className="mt-3 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-xs font-normal transition-colors cursor-pointer"
             >
               Try Again
             </button>
@@ -235,14 +235,14 @@ const AdminBookings = () => {
               <img src={emptyPhoto} alt="" />
             </div>
             <span className="icon-circle mb-3"><FiCalendar /></span>
-            <p className="font-black text-base text-gray-700">No bookings or slots found</p>
+            <p className="font-normal text-base text-gray-700">No bookings or slots found</p>
             <p className="text-xs text-gray-400 mt-0.5">Try adjusting your search query or filters.</p>
           </div>
         ) : (
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50/80 border-b border-gray-100 text-[10px] uppercase tracking-wider text-gray-500 font-extrabold">
+                <tr className="bg-gray-50/80 border-b border-gray-100 text-[10px] uppercase tracking-wider text-gray-500 font-normal">
                   <th className="p-3 pl-4">Customer / Type</th>
                   <th className="p-3">Vehicle & Service</th>
                   <th className="p-3">Date & Slot</th>
@@ -267,22 +267,22 @@ const AdminBookings = () => {
                     >
                       <td className="p-3 pl-4">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-black text-gray-900 text-xs">
+                          <span className="font-normal text-gray-900 text-xs">
                             {booking.customerDetails?.fullName}
                           </span>
                           {isPhone && (
-                            <span className="px-1.5 py-0.5 bg-blue-100 text-[#1D4ED8] rounded text-[9px] font-black uppercase tracking-wider">
+                            <span className="px-1.5 py-0.5 bg-blue-100 text-[#1D4ED8] rounded text-[9px] font-normal uppercase tracking-wider">
                               📞 Phone
                             </span>
                           )}
                           {isBlocked && (
-                            <span className="px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5">
+                            <span className="px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded text-[9px] font-normal uppercase tracking-wider flex items-center gap-0.5">
                               <FiLock className="text-[8px]" /> Blocked
                             </span>
                           )}
                         </div>
                         {!isBlocked && (
-                          <div className="text-[11px] text-gray-500 font-medium mt-0.5">
+                          <div className="text-[11px] text-gray-500 font-light mt-0.5">
                             {booking.customerDetails?.mobile}
                           </div>
                         )}
@@ -294,30 +294,30 @@ const AdminBookings = () => {
                       </td>
 
                       <td className="p-3">
-                        <div className="font-bold text-gray-800 text-xs">
+                        <div className="font-normal text-gray-800 text-xs">
                           {booking.carModel?.name || 'N/A'}
                         </div>
-                        <div className={`text-[11px] font-bold mt-0.5 ${isBlocked ? 'text-amber-700' : 'text-[#1D4ED8]'}`}>
+                        <div className={`text-[11px] font-normal mt-0.5 ${isBlocked ? 'text-amber-700' : 'text-[#1D4ED8]'}`}>
                           {booking.service}
                         </div>
                       </td>
 
                       <td className="p-3">
-                        <div className="font-bold text-gray-900 text-xs flex items-center gap-1">
+                        <div className="font-normal text-gray-900 text-xs flex items-center gap-1">
                           <FiCalendar className="text-gray-400 text-[10px]" />
                           <span>{booking.date}</span>
                         </div>
-                        <div className="text-[11px] text-gray-600 font-semibold mt-0.5">
+                        <div className="text-[11px] text-gray-600 font-normal mt-0.5">
                           {booking.timeSlot}
                         </div>
                       </td>
 
                       <td className="p-3">
-                        <div className="font-black text-gray-900 text-xs">
+                        <div className="font-normal text-gray-900 text-xs">
                           {isBlocked ? '—' : `₹${booking.finalPrice}`}
                         </div>
                         {!isBlocked && (
-                          <div className="text-[10px] text-gray-500 font-medium mt-0.5">
+                          <div className="text-[10px] text-gray-500 font-light mt-0.5">
                             {booking.paymentMethod || 'Online'}
                           </div>
                         )}
@@ -357,7 +357,7 @@ const AdminBookings = () => {
                           <button
                             disabled={actionLoadingId === booking._id}
                             onClick={() => handleDeleteBooking(booking)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-600 hover:text-white border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-600 hover:text-white border border-red-200 text-[11px] font-normal transition-colors cursor-pointer"
                             title="Unblock Slot"
                           >
                             <FiSlash className="text-[10px]" />

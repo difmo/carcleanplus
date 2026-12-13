@@ -2,9 +2,18 @@ import React, { useState } from 'react';
 import { FiArrowRight, FiCalendar, FiClock, FiDroplet, FiMapPin, FiShield } from 'react-icons/fi';
 import { HiOutlineTruck } from 'react-icons/hi';
 import { useBooking } from '../context/BookingContext';
+import { useCatalog } from '../context/CatalogContext';
 
 const HeroBookingForm = () => {
   const { updateBooking, openModal } = useBooking();
+  const { offered, ready } = useCatalog();
+  const serviceOptions = ready && offered.length
+    ? offered
+    : [
+        { name: 'Basic Wash', title: 'Smart Wash' },
+        { name: 'Premium Wash', title: 'Premium Wash' },
+        { name: 'Complete Clean', title: 'Complete Clean' },
+      ];
   const [formData, setFormData] = useState({
     carType: '',
     service: '',
@@ -83,9 +92,9 @@ const HeroBookingForm = () => {
             required
           >
             <option value="" disabled>Select Service</option>
-            <option value="Basic Wash">Basic Wash</option>
-            <option value="Premium Wash">Premium Wash</option>
-            <option value="Complete Clean">Complete Clean</option>
+            {serviceOptions.map((service) => (
+              <option key={service.name} value={service.name}>{service.title || service.name}</option>
+            ))}
           </select>
           <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-500">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>

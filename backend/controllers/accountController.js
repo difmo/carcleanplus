@@ -82,11 +82,12 @@ const removePushToken = async (req, res) => {
   return res.status(200).json({ success: true });
 };
 
-const grantPlan = async (user, plan) => {
+const grantPlan = async (user, plan, validityDays = 30) => {
   user.planName = plan.name;
   user.planWashesLeft = (user.planWashesLeft || 0) + Number(plan.washes || 0);
+  const days = Number(plan.validityDays) > 0 ? Number(plan.validityDays) : Number(validityDays) || 30;
   const expiry = new Date();
-  expiry.setDate(expiry.getDate() + 30);
+  expiry.setDate(expiry.getDate() + days);
   user.planExpiresAt = expiry;
   user.pendingPlan = { name: '', linkId: '', url: '' };
   await user.save();
@@ -102,12 +103,12 @@ const settlePendingPlan = async (user) => {
     const link = await readPaymentLink(linkId);
     if (!link) return;
     if (link.status === 'paid') {
-      const catalog = await getCatalog();
-      const plan = catalog.plans.find((item) => item.name === user.pendingPlan.name);
+      const view = await presentCatalog();
+      const plan = (view.plans || []).find((item) => item.name === user.pendingPlan.name);
       if (!plan) return;
       if ((user.planPayments || []).includes(linkId)) return;
       user.planPayments = [...(user.planPayments || []), linkId];
-      await grantPlan(user, plan);
+      await grantPlan(user, plan, view.plus?.validityDays);
     } else if (['cancelled', 'expired'].includes(link.status)) {
       user.pendingPlan = { name: '', linkId: '', url: '' };
       await user.save();
@@ -136,8 +137,8 @@ const getPlan = async (req, res) => {
 };
 
 const buyPlan = async (req, res) => {
-  const catalog = await getCatalog();
-  const plan = catalog.plans.find((item) => item.name === req.body.name);
+  const view = await presentCatalog();
+  const plan = (view.plans || []).find((item) => item.name === req.body.name);
   if (!plan) return res.status(404).json({ success: false, message: 'Plan not found' });
   const amount = Number(plan.amount) || 0;
   const user = await User.findById(req.user._id);
@@ -156,8 +157,7 @@ const buyPlan = async (req, res) => {
     });
     if (!check.ok) return res.status(400).json({ success: false, message: check.reason });
     user.planPayments = [...(user.planPayments || []), paymentId];
-    await grantPlan(user, plan);
-    const view = await presentCatalog();
+    await grantPlan(user, plan, view.plus?.validityDays);
     return res.status(200).json({ success: true, message: `${plan.name} is on your account`, data: planView(user, view) });
   }
 
@@ -171,7 +171,6 @@ const buyPlan = async (req, res) => {
   const link = await createPlanPaymentLink(user, plan);
   user.pendingPlan = { name: plan.name, linkId: link.id, url: link.short_url };
   await user.save();
-  const view = await presentCatalog();
   return res.status(200).json({
     success: true,
     message: `Pay ₹${amount} to turn on ${plan.name}`,

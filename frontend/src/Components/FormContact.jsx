@@ -11,7 +11,9 @@ function FormContact() {
     email: "",
     subject: "",
     message: "",
+    website: "",
   });
+  const [startedAt] = useState(() => Date.now());
 
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
@@ -43,6 +45,22 @@ function FormContact() {
       return;
     }
 
+    // Bots fill hidden fields or submit instantly.
+    if (formData.website.trim() || Date.now() - startedAt < 2500) {
+      setStatus("Form submitted successfully!");
+      setFormData({
+        name: "",
+        lastname: "",
+        mobileNumber: "",
+        email: "",
+        subject: "",
+        message: "",
+        website: "",
+      });
+      setErrors({});
+      return;
+    }
+
     // Send data to backend API
     try {
       // Map frontend fields to backend fields
@@ -52,6 +70,7 @@ function FormContact() {
         phone: formData.mobileNumber.trim(),
         subject: formData.subject,
         message: formData.message.trim(),
+        website: formData.website,
       };
 
       const response = await fetch(`${BASE_URL}/api/contact`, {
@@ -73,6 +92,7 @@ function FormContact() {
           email: "",
           subject: "",
           message: "",
+          website: "",
         });
         setErrors({});
       } else {
@@ -93,7 +113,23 @@ function FormContact() {
         Send a message
       </h2>
       <p className="text-sm text-[#6B7280] mb-5">We reply on the same business day whenever we can.</p>
-      <form ref={form} onSubmit={handleSubmit} className="space-y-4">
+      <form ref={form} onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
+        {/* Honeypot: hidden from people, filled by many bots */}
+        <div
+          aria-hidden="true"
+          style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}
+        >
+          <label htmlFor="website">Website</label>
+          <input
+            id="website"
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={formData.website}
+            onChange={handleChange}
+          />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-[#111827] mb-1">Name</label>

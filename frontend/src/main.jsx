@@ -3,11 +3,14 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
 import { BookingProvider } from './context/BookingContext';
+import { CatalogProvider } from './context/CatalogContext';
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BookingProvider>
-      <App />
-    </BookingProvider>
+    <CatalogProvider>
+      <BookingProvider>
+        <App />
+      </BookingProvider>
+    </CatalogProvider>
   </StrictMode>
 );

@@ -1,11 +1,14 @@
 import React from 'react';
 import { FiArrowRight, FiClock, FiDroplet, FiShield, FiStar } from 'react-icons/fi';
 import { useBooking } from '../context/BookingContext';
+import { useCatalog } from '../context/CatalogContext';
 import heroImage from '../assets/car clean plus home 4.png';
 import HeroBookingForm from './HeroBookingForm';
 
 const HeroSection = () => {
   const { openModal } = useBooking();
+  const { startingPrice } = useCatalog();
+  const from = startingPrice('Basic Wash').amount;
 
   return (
     <div className="relative bg-white min-h-[90vh] flex items-start lg:items-center overflow-hidden">
@@ -37,7 +40,7 @@ const HeroSection = () => {
                 onClick={() => openModal()}
                 className="flex items-center justify-center gap-2 bg-[#1D4ED8] text-white font-extrabold text-lg md:text-xl py-3.5 px-8 rounded-full transition-all duration-300 hover:bg-[#0043a8] hover:-translate-y-1 group w-fit"
               >
-                <span>Starting at ₹299</span>
+                <span>Starting at ₹{from || 299}</span>
                 <FiArrowRight className="text-white text-lg ml-1 group-hover:translate-x-1.5 transition-transform duration-300" />
               </button>
               

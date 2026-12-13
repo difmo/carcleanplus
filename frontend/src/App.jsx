@@ -23,6 +23,8 @@ import AdminDashboard from "./Components/Admin/AdminDashboard";
 import AdminGallery from "./Components/Admin/Gallery/AdminGallery";
 import AdminFestivals from "./Components/Admin/Festivals/AdminFestivals";
 import AdminAuthMethods from "./Components/Admin/AuthMethods/AdminAuthMethods";
+import AdminSettings from "./Components/Admin/Settings/AdminSettings";
+import AdminCatalog from "./Components/Admin/Catalog/AdminCatalog";
 import { Outlet } from "react-router-dom";
 import { FestivalThemeProvider } from "./context/FestivalThemeContext";
 
@@ -46,8 +48,10 @@ function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="bookings" element={<AdminBookings />} />
+          <Route path="services" element={<AdminCatalog />} />
           <Route path="festivals" element={<AdminFestivals />} />
           <Route path="auth-methods" element={<AdminAuthMethods />} />
+          <Route path="settings" element={<AdminSettings />} />
           <Route path="contacts" element={<AdminContacts />} />
           <Route path="gallery" element={<AdminGallery />} />
         </Route>

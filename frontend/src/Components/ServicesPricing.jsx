@@ -2,73 +2,31 @@ import React from 'react';
 import { FiArrowRight, FiCheck, FiClock, FiDroplet } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useBooking } from '../context/BookingContext';
-import { SERVICES } from '../utils/pricingLogic';
-import basicWash from '../assets/basic wash.png';
-import interiorImg from '../assets/Interior Cleaning.png';
-import completeImg from '../assets/Complete Detailing.png';
+import { durationLabel, useCatalog } from '../context/CatalogContext';
 
 const ServicesPricing = () => {
   const { openModal } = useBooking();
   const navigate = useNavigate();
+  const { popular, ready, startingPrice } = useCatalog();
 
-  const packages = [
-    {
-      id: SERVICES.BASIC,
-      name: 'Basic Wash',
-      price: '299',
-      desc: 'Basic = Outside',
-      image: basicWash,
+  const packages = (ready ? popular : []).map((service, index) => {
+    const tag = startingPrice(service.name);
+    const featured = popular.filter((item) => item.popular).length === 1 ? service.popular : index === 1;
+    return {
+      id: service.name,
+      name: service.title || service.name,
+      price: tag.amount ? String(tag.amount) : '',
+      before: tag.before > tag.amount ? tag.before : 0,
+      desc: service.tagline,
+      image: service.image,
       icon: <FiDroplet />,
-      features: [
-        'Exterior Wash',
-        'Wheel Cleaning',
-        'Tyre Shine',
-        'Drying',
-      ],
-      time: '30 - 40 mins',
-      popular: false,
-      bgColor: 'bg-white',
-      borderColor: 'border-gray-100',
-    },
-    {
-      id: SERVICES.PREMIUM,
-      name: 'Premium Wash',
-      price: '499',
-      desc: 'Premium = Outside + Inside',
-      image: interiorImg,
-      icon: <FiDroplet />,
-      features: [
-        'Everything in Basic Plus',
-        'Interior Vacuum',
-        'Dashboard Cleaning',
-        'Mat Cleaning',
-        'Tyre & Rim Shine',
-      ],
-      time: '45 - 60 mins',
-      popular: true,
-      bgColor: 'bg-gradient-to-b from-[#f8faff] to-white',
-      borderColor: 'border-2 border-[#1D4ED8]',
-    },
-    {
-      id: SERVICES.COMPLETE,
-      name: 'Complete Clean',
-      price: '699',
-      desc: 'Complete = Full Deep Clean',
-      image: completeImg,
-      icon: <FiDroplet />,
-      features: [
-        'Everything in Premium',
-        'Deep Interior Cleaning',
-        'Seat & Mat Cleaning',
-        'Interior Detailing',
-        'Air Freshener',
-      ],
-      time: '60 - 90 mins',
-      popular: false,
-      bgColor: 'bg-white',
-      borderColor: 'border-gray-100',
-    }
-  ];
+      features: (service.inclusions || []).slice(0, 5),
+      time: durationLabel(service.durationMins),
+      popular: featured,
+      bgColor: featured ? 'bg-gradient-to-b from-[#f8faff] to-white' : 'bg-white',
+      borderColor: featured ? 'border-2 border-[#1D4ED8]' : 'border-gray-100',
+    };
+  });
 
   return (
     <section id="services" className="pt-10 pb-20 bg-white relative z-10 font-sans">
@@ -111,6 +69,9 @@ const ServicesPricing = () => {
                     <span className="bg-primary text-white text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">
                       From ₹{pkg.price}
                     </span>
+                    {pkg.before > 0 && (
+                      <span className="text-[11px] text-gray-400 line-through font-semibold">₹{pkg.before}</span>
+                    )}
                   </div>
                   <p className="text-[13px] text-gray-600 leading-snug font-medium pr-1 mb-1">
                     {pkg.desc}

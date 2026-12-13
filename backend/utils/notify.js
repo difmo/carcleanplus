@@ -1,7 +1,9 @@
 const AppNotification = require('../models/AppNotification');
 const User = require('../models/User');
 const transporter = require('../config/mail');
+const { sendMail, mailConfigured, mailFrom } = require('../config/mail');
 const { admin, initFirebase } = require('./firebaseAdmin');
+const { getNotificationSettings } = require('./notificationSettings');
 
 const statusCopy = {
   pending: ['Wash booked', 'We have the ticket. A washer will be assigned.'],
@@ -83,13 +85,51 @@ const notifyNewCustomer = async (booking) => {
   if (booking?.bookingSource === 'phone' || booking?.bookingSource === 'admin_block' || booking?.status === 'blocked') {
     return;
   }
+  const { rules } = await getNotificationSettings();
   const source = sourceKey === 'app' ? 'App' : 'Website';
   const name = booking?.customerDetails?.fullName || 'New customer';
   const body = `${source} · ${name} · ${booking?.service || 'Wash'} · ${booking?.date || ''} ${booking?.timeSlot || ''}`
     .replace(/\s+/g, ' ')
     .trim();
-  const people = await User.find({ role: { $in: ['admin', 'superadmin', 'staff'] } }).select('_id');
-  await Promise.all(people.map((person) => notifyUser(person._id, 'New customer', body, booking?._id)));
+  const title = 'New customer';
+
+  if (rules.appOnBooking) {
+    const roles = [];
+    if (rules.notifyAdmins) roles.push('admin', 'superadmin');
+    if (rules.notifyStaff) roles.push('staff');
+    if (roles.length) {
+      const people = await User.find({ role: { $in: roles } }).select('_id');
+      await Promise.all(people.map((person) => notifyUser(person._id, title, body, booking?._id)));
+    }
+  }
+
+  if (rules.emailOnBooking) {
+    const configuredTo = String(rules.emailRecipients || process.env.MAIL_TO || '').trim();
+    const deskEmails = configuredTo
+      ? configuredTo.split(/[,;\s]+/).map((item) => item.trim().toLowerCase()).filter((item) => item.includes('@'))
+      : [];
+    if (!deskEmails.length && rules.notifyAdmins) {
+      const desks = await User.find({ role: { $in: ['admin', 'superadmin'] } }).select('email');
+      desks.forEach((desk) => {
+        const email = String(desk.email || '').trim().toLowerCase();
+        if (email.includes('@') && !email.endsWith('@otp.carcleanplus.in')) deskEmails.push(email);
+      });
+    }
+    const unique = [...new Set(deskEmails)];
+    if (unique.length && mailConfigured()) {
+      try {
+        await sendMail({
+          from: mailFrom(),
+          to: unique.join(', '),
+          subject: `${title} · ${source}`,
+          text: `${body}\n\nOpen the wash desk to accept this booking.`,
+          html: `<p><strong>${title}</strong></p><p>${body}</p><p>Open the wash desk to accept this booking.</p>`,
+        });
+      } catch (error) {
+        console.warn('Booking alert mail was not sent:', error.message);
+      }
+    }
+  }
 };
 
 const notifyBooking = async (booking, status) => {

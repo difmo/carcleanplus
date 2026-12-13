@@ -50,21 +50,21 @@ const AdminFestivals = () => {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto font-sans">
-      <div className="photo-frame h-40 mb-6">
+    <div className="p-0 max-w-7xl mx-auto font-sans">
+      <div className="photo-frame h-28 mb-3">
         <img src={festivalPhoto} alt="Festival wash offer" />
       </div>
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-2xl">{currentTheme.icon}</span>
-            <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
+            <span className="text-lg">{currentTheme.icon}</span>
+            <h1 className="text-lg font-normal text-gray-900 tracking-tight">
               Festival Offers & Theme Manager
             </h1>
           </div>
-          <p className="text-sm text-gray-500 font-medium">
+          <p className="text-sm text-gray-500 font-light">
             Control which festival theme, colors, banner & offer discounts appear live on the website.
           </p>
         </div>
@@ -73,7 +73,7 @@ const AdminFestivals = () => {
           href="/#offer"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition-all shadow-sm w-fit"
+          className="inline-flex items-center gap-2 px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-normal transition-all shadow-sm w-fit"
         >
           <FiEye />
           <span>View Public Offer Section</span>
@@ -83,7 +83,7 @@ const AdminFestivals = () => {
       {/* Feedback Alert */}
       {saveMessage.text && (
         <div
-          className={`p-4 rounded-2xl mb-6 text-sm font-bold flex items-center gap-3 animate-fade-in ${
+          className={`p-3 rounded-xl mb-3 text-sm font-normal flex items-center gap-3 animate-fade-in ${
             saveMessage.type === 'success'
               ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
               : 'bg-red-50 text-red-800 border border-red-200'
@@ -97,17 +97,17 @@ const AdminFestivals = () => {
       {/* Main Grid: Theme Cards & Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Festival Themes Cards */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-base font-extrabold text-gray-900 tracking-tight">
+            <h2 className="text-base font-normal text-gray-900 tracking-tight">
               Select Festival Atmosphere
             </h2>
-            <span className="text-xs text-gray-400 font-bold">
+            <span className="text-xs text-gray-400 font-normal">
               Current Live: <span className="text-[#1D4ED8]">{currentTheme.name}</span>
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {Object.keys(festivals).map((key) => {
               const f = festivals[key];
               const isCurrentLive = activeFestivalKey === key;
@@ -125,7 +125,7 @@ const AdminFestivals = () => {
                 >
                   {/* Status Badge */}
                   {isCurrentLive && (
-                    <div className="absolute -top-3 right-4 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <div className="absolute -top-3 right-4 bg-emerald-600 text-white text-[10px] font-normal px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
                       Active Live
                     </div>
@@ -133,26 +133,26 @@ const AdminFestivals = () => {
 
                   <div>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-12 h-12 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center text-2xl shadow-inner">
+                      <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-lg shadow-inner">
                         {f.icon}
                       </div>
                       <div>
-                        <h3 className="font-extrabold text-gray-900 text-base leading-tight">
+                        <h3 className="font-normal text-gray-900 text-base leading-tight">
                           {f.name}
                         </h3>
-                        <span className="text-[11px] font-bold text-amber-600 flex items-center gap-1 mt-0.5">
+                        <span className="text-[11px] font-normal text-amber-600 flex items-center gap-1 mt-0.5">
                           <FiTag className="text-[9px]" /> {f.discount} (₹{f.offerPrice})
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-gray-500 font-medium line-clamp-2 mb-4 leading-relaxed">
+                    <p className="text-xs text-gray-500 font-light line-clamp-2 mb-4 leading-relaxed">
                       {f.description}
                     </p>
                   </div>
 
                   <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
-                    <span className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] text-gray-400 font-normal uppercase tracking-wider">
                       {f.badgeText}
                     </span>
 
@@ -163,7 +163,7 @@ const AdminFestivals = () => {
                         e.stopPropagation();
                         handleSave(key);
                       }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-normal transition-all ${
                         isCurrentLive
                           ? 'bg-emerald-100 text-emerald-800 cursor-default'
                           : 'bg-[#1D4ED8] hover:bg-blue-700 text-white shadow-sm active:scale-95'
@@ -180,16 +180,16 @@ const AdminFestivals = () => {
 
         {/* Right Column: Custom Pricing & Banner Controls */}
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-5">
-            <h2 className="text-base font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
+          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-4">
+            <h2 className="text-base font-normal text-gray-900 tracking-tight flex items-center gap-2">
               <HiOutlineSparkles className="text-amber-500 text-lg" />
               <span>Offer Details & Banner</span>
             </h2>
 
             {/* Banner Toggle */}
-            <div className="flex items-center justify-between p-3.5 bg-gray-50 rounded-2xl border border-gray-100">
+            <div className="flex items-center justify-between p-3.5 bg-gray-50 rounded-xl border border-gray-100">
               <div>
-                <p className="text-xs font-bold text-gray-900">
+                <p className="text-xs font-normal text-gray-900">
                   Top Festival Announcement Bar
                 </p>
                 <p className="text-[11px] text-gray-500">
@@ -206,7 +206,7 @@ const AdminFestivals = () => {
 
             {/* Custom Offer Price */}
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-normal text-gray-700 mb-1.5 uppercase tracking-wide">
                 Festival Package Price (₹)
               </label>
               <input
@@ -214,7 +214,7 @@ const AdminFestivals = () => {
                 placeholder={festivals[selectedFestival]?.offerPrice || '899'}
                 value={priceInput}
                 onChange={(e) => setPriceInput(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1D4ED8] outline-none text-sm font-bold text-gray-900"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1D4ED8] outline-none text-sm font-normal text-gray-900"
               />
               <p className="text-[10px] text-gray-400 mt-1">
                 Leave blank to use default (₹{festivals[selectedFestival]?.offerPrice || '899'})
@@ -223,7 +223,7 @@ const AdminFestivals = () => {
 
             {/* Custom Discount Tag */}
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">
+              <label className="block text-xs font-normal text-gray-700 mb-1.5 uppercase tracking-wide">
                 Discount Tag Text
               </label>
               <input
@@ -231,7 +231,7 @@ const AdminFestivals = () => {
                 placeholder={festivals[selectedFestival]?.discount || '30% OFF'}
                 value={discountInput}
                 onChange={(e) => setDiscountInput(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1D4ED8] outline-none text-sm font-bold text-gray-900"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1D4ED8] outline-none text-sm font-normal text-gray-900"
               />
               <p className="text-[10px] text-gray-400 mt-1">
                 e.g. 25% OFF, FLAT 30% OFF, SPECIAL OFFER
@@ -243,7 +243,7 @@ const AdminFestivals = () => {
               type="button"
               disabled={isSaving}
               onClick={() => handleSave(selectedFestival)}
-              className="w-full bg-[#1D4ED8] hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+              className="w-full bg-[#1D4ED8] hover:bg-blue-700 text-white font-normal py-2.5 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
             >
               <FiSave />
               <span>{isSaving ? 'Updating Website...' : 'Save & Publish Live Theme'}</span>
@@ -252,11 +252,11 @@ const AdminFestivals = () => {
 
           {/* Quick Info Box */}
           <div className="bg-amber-50/70 border border-amber-200/80 p-5 rounded-3xl">
-            <h4 className="text-xs font-black text-amber-900 uppercase tracking-wider mb-2 flex items-center gap-2">
+            <h4 className="text-xs font-normal text-amber-900 uppercase tracking-wider mb-2 flex items-center gap-2">
               <FiGift className="text-amber-600" />
               <span>How This Works</span>
             </h4>
-            <p className="text-xs text-amber-900/80 leading-relaxed font-medium">
+            <p className="text-xs text-amber-900/80 leading-relaxed font-light">
               Whenever you activate a festival or save custom offer prices here, the changes update immediately on MongoDB and apply live across the entire public website for every visiting customer.
             </p>
           </div>

@@ -24,8 +24,29 @@ const catalogSchema = new mongoose.Schema(
         washes: Number,
         amount: Number,
         service: String,
+        bestValue: { type: Boolean, default: false },
+        validityDays: { type: Number, default: 30 },
       },
     ],
+    // Copy shown on the customer Plus / wash-plans screen.
+    plus: {
+      brand: { type: String, default: 'Car Clean Plus' },
+      headline: { type: String, default: 'Wash more,\npay less.' },
+      subtitle: {
+        type: String,
+        default: 'Buy a pack of doorstep washes and use them over 30 days.',
+      },
+      chooseTitle: { type: String, default: 'Choose a plan' },
+      benefitsTitle: { type: String, default: 'What you get' },
+      bestValueBadge: { type: String, default: 'BEST VALUE' },
+      validityDays: { type: Number, default: 30 },
+      benefits: [
+        {
+          text: String,
+          icon: String,
+        },
+      ],
+    },
     services: [
       {
         name: String,
@@ -36,6 +57,9 @@ const catalogSchema = new mongoose.Schema(
         inclusions: [String],
         group: String,
         popular: Boolean,
+        // Cover image for cards; gallery list for the detail carousel.
+        image: String,
+        images: [String],
       },
     ],
     slotCapacity: { type: Number, default: 4 },

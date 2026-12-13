@@ -149,16 +149,16 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-        <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-gray-100 animate-in fade-in zoom-in-95 duration-200">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 overflow-y-auto">
+        <div className="bg-white rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-gray-100 animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center font-normal">
                 <FiImage className="text-xl" />
               </div>
               <div>
-                <h2 className="text-lg font-black text-gray-900">
+                <h2 className="text-lg font-normal text-gray-900">
                   {editItem ? 'Edit Gallery Item' : 'Upload to Work Gallery'}
                 </h2>
                 <p className="text-xs text-gray-500">
@@ -176,16 +176,16 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
           </div>
 
           {/* Form Body */}
-          <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
+          <form onSubmit={handleSubmit} className="p-4 overflow-y-auto space-y-4">
             {error && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl">
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-normal rounded-xl">
                 {error}
               </div>
             )}
 
             {/* Image Selection / Preview Section */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+              <label className="block text-xs font-normal uppercase tracking-wider text-gray-700 mb-2">
                 Gallery Image *
               </label>
 
@@ -200,12 +200,12 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
               {!imageUrl ? (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-gray-300 hover:border-[#1D4ED8] bg-gray-50/80 hover:bg-blue-50/30 rounded-2xl p-8 text-center cursor-pointer transition-all group"
+                  className="border-2 border-dashed border-gray-300 hover:border-[#1D4ED8] bg-gray-50/80 hover:bg-blue-50/30 rounded-xl p-8 text-center cursor-pointer transition-all group"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-sm">
-                    <FiUpload className="text-2xl" />
+                  <div className="w-14 h-14 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                    <FiUpload className="text-lg" />
                   </div>
-                  <p className="font-bold text-sm text-gray-800">
+                  <p className="font-normal text-sm text-gray-800">
                     Click to browse or drop image here
                   </p>
                   <p className="text-xs text-gray-400 mt-1">
@@ -213,7 +213,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                   </p>
                 </div>
               ) : (
-                <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-900 group">
+                <div className="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-900 group">
                   <img
                     src={imageUrl}
                     alt="Preview"
@@ -222,7 +222,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
 
                   {/* Top info badge */}
                   {imageMeta && (
-                    <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-lg text-white text-[11px] font-mono font-medium border border-white/10">
+                    <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-lg text-white text-[11px] font-mono font-light border border-white/10">
                       {imageMeta.width} × {imageMeta.height} px • ~{imageMeta.sizeKB} KB
                     </div>
                   )}
@@ -233,7 +233,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                       <button
                         type="button"
                         onClick={() => setIsCropperOpen(true)}
-                        className="px-4 py-2 bg-white text-gray-900 rounded-xl font-bold text-xs shadow-lg hover:bg-gray-100 flex items-center gap-2 transition-transform hover:scale-105"
+                        className="px-3 py-2 bg-white text-gray-900 rounded-xl font-normal text-xs shadow-lg hover:bg-gray-100 flex items-center gap-2 transition-transform hover:scale-105"
                       >
                         <FiCrop className="text-[#1D4ED8]" />
                         Re-Crop Image
@@ -242,7 +242,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-4 py-2 bg-[#1D4ED8] text-white rounded-xl font-bold text-xs shadow-lg hover:bg-[#0747a6] flex items-center gap-2 transition-transform hover:scale-105"
+                      className="px-3 py-2 bg-[#1D4ED8] text-white rounded-xl font-normal text-xs shadow-lg hover:bg-[#0747a6] flex items-center gap-2 transition-transform hover:scale-105"
                     >
                       <FiUpload />
                       Change Photo
@@ -254,7 +254,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
 
             {/* Title / Heading */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-normal uppercase tracking-wider text-gray-700 mb-1.5 flex items-center gap-1.5">
                 <FiType className="text-gray-400" />
                 Image Title / Headline
               </label>
@@ -263,13 +263,13 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Deep Paint Correction on Mercedes C-Class"
-                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-transparent"
+                className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-light focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-transparent"
               />
             </div>
 
             {/* Category / Tags */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-normal uppercase tracking-wider text-gray-700 mb-1.5 flex items-center gap-1.5">
                 <FiTag className="text-gray-400" />
                 Category
               </label>
@@ -284,7 +284,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                         setIsCustomCategory(false);
                         setCategory(cat);
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all ${
                         isSelected
                           ? 'bg-[#1D4ED8] text-white shadow-sm'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -297,7 +297,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                 <button
                   type="button"
                   onClick={() => setIsCustomCategory(true)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all ${
                     isCustomCategory
                       ? 'bg-[#1D4ED8] text-white shadow-sm'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -313,14 +313,14 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   placeholder="Enter custom category name..."
-                  className="w-full px-4 py-2 bg-white border border-blue-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  className="w-full px-3 py-2 bg-white border border-blue-200 rounded-xl text-sm font-light focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 />
               )}
             </div>
 
             {/* Description / Caption */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-normal uppercase tracking-wider text-gray-700 mb-1.5 flex items-center gap-1.5">
                 <FiAlignLeft className="text-gray-400" />
                 Description / Details (Optional)
               </label>
@@ -329,13 +329,13 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 placeholder="Describe the detailing steps, products used, or customer feedback..."
-                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-transparent leading-relaxed resize-none"
+                className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-light focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-transparent leading-relaxed resize-none"
               />
             </div>
 
             {/* Alt text for SEO (Optional) */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+              <label className="block text-xs font-normal uppercase tracking-wider text-gray-500 mb-1.5">
                 Alt Text (SEO & Accessibility)
               </label>
               <input
@@ -343,7 +343,7 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
                 placeholder="Short description for search engines"
-                className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
               />
             </div>
 
@@ -353,14 +353,14 @@ const UploadGalleryModal = ({ isOpen, onClose, onSuccess, editItem = null }) => 
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 transition-all disabled:opacity-50"
+                className="px-3.5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-normal text-sm hover:bg-gray-100 transition-all disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || !imageUrl}
-                className="px-6 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#0747a6] text-white font-bold text-sm shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition-all flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#0747a6] text-white font-normal text-sm shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition-all flex items-center gap-2 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>

@@ -67,16 +67,16 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
   if (!isOpen || !imageSrc) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] border border-gray-100 animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 overflow-y-auto">
+      <div className="bg-white rounded-xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] border border-gray-100 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center font-normal">
               <FiCrop className="text-xl" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-gray-900">Crop & Resize Image</h2>
+              <h2 className="text-lg font-normal text-gray-900">Crop & Resize Image</h2>
               <p className="text-xs text-gray-500">
                 Drag to position, zoom and select ideal aspect ratio for gallery display
               </p>
@@ -120,7 +120,7 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
 
           {/* Dimension Tag */}
           {croppedAreaPixels && (
-            <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-xs font-mono font-semibold flex items-center gap-2 border border-white/10 pointer-events-none">
+            <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-xs font-mono font-normal flex items-center gap-2 border border-white/10 pointer-events-none">
               <FiMaximize2 className="text-blue-400 text-xs" />
               <span>
                 Crop: {Math.round(croppedAreaPixels.width)} × {Math.round(croppedAreaPixels.height)} px
@@ -130,17 +130,17 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
         </div>
 
         {/* Toolbar & Controls */}
-        <div className="p-5 space-y-4 bg-white overflow-y-auto">
+        <div className="p-5 space-y-3 bg-white overflow-y-auto">
           {/* Aspect Ratio Presets */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+              <span className="text-xs font-normal uppercase tracking-wider text-gray-500">
                 Aspect Ratio
               </span>
               <button
                 type="button"
                 onClick={handleReset}
-                className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                className="text-xs font-normal text-[#1D4ED8] hover:underline"
               >
                 Reset All
               </button>
@@ -153,7 +153,7 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
                     key={item.label}
                     type="button"
                     onClick={() => setAspect(item.value)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border text-center ${
+                    className={`px-3 py-2 rounded-xl text-xs font-normal transition-all border text-center ${
                       isActive
                         ? 'bg-blue-50 border-[#1D4ED8] text-[#1D4ED8] shadow-sm'
                         : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
@@ -167,14 +167,14 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
           </div>
 
           {/* Zoom & Rotate Controls */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             {/* Zoom Slider */}
             <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-              <div className="flex items-center justify-between text-xs font-bold text-gray-700 mb-2">
+              <div className="flex items-center justify-between text-xs font-normal text-gray-700 mb-2">
                 <span className="flex items-center gap-1.5">
                   <FiSliders className="text-gray-400" /> Zoom Level
                 </span>
-                <span className="font-mono text-[#1D4ED8] font-semibold">{zoom.toFixed(1)}x</span>
+                <span className="font-mono text-[#1D4ED8] font-normal">{zoom.toFixed(1)}x</span>
               </div>
               <div className="flex items-center gap-3">
                 <button
@@ -211,7 +211,7 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
               <button
                 type="button"
                 onClick={handleRotate}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-gray-700 font-bold text-xs transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-gray-700 font-normal text-xs transition-colors"
               >
                 <FiRotateCw className="text-sm text-gray-500" />
                 <span>Rotate 90° ({rotation}°)</span>
@@ -219,13 +219,13 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
 
               {/* Output Resolution Selection */}
               <div className="flex-1 flex flex-col justify-center bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
-                <label className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">
+                <label className="text-[10px] font-normal uppercase text-gray-500 tracking-wider">
                   Target Size
                 </label>
                 <select
                   value={maxDimension}
                   onChange={(e) => setMaxDimension(Number(e.target.value))}
-                  className="bg-transparent font-bold text-xs text-gray-800 focus:outline-none cursor-pointer mt-0.5"
+                  className="bg-transparent font-normal text-xs text-gray-800 focus:outline-none cursor-pointer mt-0.5"
                 >
                   {SIZE_PRESETS.map((preset) => (
                     <option key={preset.maxDim} value={preset.maxDim}>
@@ -244,7 +244,7 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
             type="button"
             onClick={onClose}
             disabled={isProcessing}
-            className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 transition-all disabled:opacity-50"
+            className="px-3.5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-normal text-sm hover:bg-gray-100 transition-all disabled:opacity-50"
           >
             Cancel
           </button>
@@ -252,7 +252,7 @@ const ImageCropperModal = ({ imageSrc, isOpen, onClose, onCropDone }) => {
             type="button"
             onClick={handleApplyCrop}
             disabled={isProcessing}
-            className="px-6 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#0747a6] text-white font-bold text-sm shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition-all flex items-center gap-2 disabled:opacity-60"
+            className="px-6 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#0747a6] text-white font-normal text-sm shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition-all flex items-center gap-2 disabled:opacity-60"
           >
             {isProcessing ? (
               <>

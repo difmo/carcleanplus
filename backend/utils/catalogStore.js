@@ -1,5 +1,11 @@
 const Catalog = require('../models/Catalog');
-const { defaultPrices, defaultAddons, defaultPlans } = require('./defaultCatalog');
+const {
+  defaultPrices,
+  defaultAddons,
+  defaultPlans,
+  defaultPlus,
+  defaultServices,
+} = require('./defaultCatalog');
 
 const getCatalog = async () => {
   let catalog = await Catalog.findOne({ singleton: 'main' });
@@ -9,6 +15,8 @@ const getCatalog = async () => {
       prices: defaultPrices,
       addons: defaultAddons,
       plans: defaultPlans,
+      plus: defaultPlus,
+      services: defaultServices,
     });
   }
   return catalog;
