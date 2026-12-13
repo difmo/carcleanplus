@@ -1,4 +1,4 @@
-admin/
-app/
+/admin/
+/app/
 cred.txt
 .git/
