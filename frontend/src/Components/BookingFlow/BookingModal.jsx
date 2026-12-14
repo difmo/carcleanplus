@@ -254,7 +254,12 @@ const BookingModal = () => {
         return;
       }
 
-      const activeRazorpayKey = orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_TUHd7o8zEcyLCG";
+      const activeRazorpayKey = orderData.key_id;
+      if (!activeRazorpayKey) {
+        alert('Online payment is not switched on yet.');
+        setIsSubmitting(false);
+        return;
+      }
       const options = {
         key: activeRazorpayKey,
         amount: orderData.data.amount,

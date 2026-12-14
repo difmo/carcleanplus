@@ -1,4 +1,5 @@
 import React from "react";
+import { useFestivalTheme } from "../context/FestivalThemeContext";
 import HeroSection from "./HeroSection";
 import TrustStats from "./TrustStats";
 import OfferSection from "./OfferSection";
@@ -14,6 +15,7 @@ import Testimonials from "./Testimonials";
 import Footer from "./Footer"; // Assuming footer exists
 
 function Home() {
+  const { showOnSite } = useFestivalTheme();
   return (
     <>
       <div id="home" className="section bg-white min-h-screen relative">
@@ -25,8 +27,7 @@ function Home() {
 
         <WhyChouseUsComponents />
 
-        {/* Offer Section handles the #offer id */}
-        <OfferSection />
+        {showOnSite && <OfferSection />}
 
         <div id="packages">
           <ServicesPricing />

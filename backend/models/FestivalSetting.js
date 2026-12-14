@@ -11,6 +11,10 @@ const festivalSettingSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    showOnSite: {
+      type: Boolean,
+      default: true,
+    },
     customOfferPrice: {
       type: String,
       default: '',

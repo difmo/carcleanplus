@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FiAlignJustify, FiCalendar, FiDroplet, FiHome, FiImage, FiLogOut, FiPhone, FiSettings, FiTag, FiX } from 'react-icons/fi';
-import { HiOutlineSparkles } from 'react-icons/hi';
+import { FiAlignJustify, FiLogOut, FiPhone, FiX } from 'react-icons/fi';
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import img from "../assets/carcleanplus.logo.jpeg";
 import { useBooking } from "../context/BookingContext";
@@ -9,7 +8,7 @@ import NotificationBell from "./NotificationBell";
 import { clearWebPush, emitAuthChange } from "../utils/push";
 
 const Navbar = () => {
-  const { currentTheme } = useFestivalTheme();
+  const { currentTheme, showOnSite } = useFestivalTheme();
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('Home');
@@ -45,14 +44,13 @@ const Navbar = () => {
   const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin');
 
   const navItems = [
-    { name: "Home", icon: FiHome },
-    { name: "Service", icon: FiDroplet },
-    { name: "Packages", icon: FiTag },
-    { name: "Memberships", icon: FiCalendar },
-    { name: "Offer", icon: HiOutlineSparkles },
-    { name: "Gallery", icon: FiImage },
-    ...(isAdmin ? [{ name: "Admin Panel", icon: FiSettings, badge: "Admin" }] : []),
-    ...(currentUser ? [{ name: "Logout", icon: FiLogOut, isLogout: true }] : []),
+    { name: "Home" },
+    { name: "Service" },
+    { name: "Packages" },
+    { name: "Memberships" },
+    ...(showOnSite ? [{ name: "Offer" }] : []),
+    { name: "Gallery" },
+    ...(currentUser ? [{ name: "Logout", isLogout: true }] : []),
   ];
 
   // Handle scroll effect and active section
@@ -134,12 +132,6 @@ const Navbar = () => {
       return;
     }
 
-    if (sectionName === "Admin Panel") {
-      navigate("/admin");
-      setIsNavOpen(false);
-      return;
-    }
-
     const targetId = sectionName.toLowerCase().replace(/ /g, '-');
 
     if (location.pathname !== "/") {
@@ -157,7 +149,7 @@ const Navbar = () => {
 
   return (
     <div className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ease-in-out ${isScrolled ? "bg-white/95 backdrop-blur-lg shadow-md" : "bg-white/90 backdrop-blur-sm border-b border-gray-100"}`}>
-      {/* Festival Announcement Bar */}
+      {showOnSite && (
       <div className={`w-full py-1.5 px-3 text-center text-[11px] sm:text-xs font-black text-white flex items-center justify-center gap-2 shadow-inner select-none transition-colors duration-500 ${currentTheme.themeColors.bannerBg}`}>
         <span className="animate-pulse">{currentTheme.icon}</span>
         <span>{currentTheme.greeting}</span>
@@ -169,6 +161,7 @@ const Navbar = () => {
           <span>→</span>
         </button>
       </div>
+      )}
 
       <div className="w-[96%] max-w-[1400px] mx-auto flex justify-between items-center px-4 md:px-6 h-[88px]">
 
@@ -191,10 +184,9 @@ const Navbar = () => {
                 <button
                   key={item.name}
                   onClick={() => handleNavigation("Home")}
-                  className="bg-[#d31225] hover:bg-[#a60b1b] text-white flex flex-col items-center justify-center w-[68px] h-[46px] rounded-full transition-all flex-shrink-0 cursor-pointer shadow-sm"
+                  className="bg-[#d31225] hover:bg-[#a60b1b] text-white flex items-center justify-center px-4 h-[40px] rounded-full transition-all flex-shrink-0 cursor-pointer shadow-sm"
                 >
-                  <FiHome className="text-[18px] mb-[1px]" strokeWidth="2.5" />
-                  <span className="text-[11px] font-bold tracking-wider leading-none">Home</span>
+                  <span className="text-[13px] font-bold tracking-wide leading-none">Home</span>
                 </button>
               );
             }
@@ -205,20 +197,11 @@ const Navbar = () => {
                   }`}
                 onClick={() => handleNavigation(item.name)}
               >
-                <div className="relative inline-flex items-center gap-2">
-                  <span className="icon-circle w-9 h-9">
-                    <item.icon />
-                  </span>
+                <span className="relative inline-flex items-center">
                   <span>{item.name}</span>
-                  {/* Active Line */}
-                  <span className={`absolute -bottom-[6px] h-[3px] rounded-full bg-primary transition-all duration-300 ${isActive ? 'w-full' : 'w-0'
+                  <span className={`absolute -bottom-[6px] left-0 h-[3px] rounded-full bg-primary transition-all duration-300 ${isActive ? 'w-full' : 'w-0'
                     }`}></span>
-                </div>
-                {item.badge && (
-                  <span className="bg-[#10b981] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] leading-none mb-0.5 ml-0.5">
-                    {item.badge}
-                  </span>
-                )}
+                </span>
               </button>
             );
           })}
@@ -304,17 +287,7 @@ const Navbar = () => {
                 }`}
               onClick={() => handleNavigation(item.name)}
             >
-              <span className="inline-flex items-center gap-3">
-                <span className="icon-circle">
-                  <item.icon />
-                </span>
-                <span>{item.name}</span>
-              </span>
-              {item.badge && (
-                <span className="bg-[#10b981] text-white text-[10px] font-bold px-2 py-0.5 rounded-sm">
-                  {item.badge}
-                </span>
-              )}
+              <span>{item.name}</span>
             </button>
           ))}
 

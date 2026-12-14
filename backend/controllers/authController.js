@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const generateToken = require('../utils/generateToken');
 const { sendMail } = require('../config/mail');
+const { admin, initFirebase } = require('../utils/firebaseAdmin');
 const { getAuthMethods, methodEnabled, MODES, publicMethods } = require('../utils/authMethods');
 
 const publicUser = (user) => ({
@@ -794,6 +795,54 @@ const verifyEmailOtp = async (req, res) => {
   }
 };
 
+const phoneAuth = async (req, res) => {
+  try {
+    const { methods } = await getAuthMethods();
+    if (!methodEnabled(methods.mobileOtp)) {
+      return res.status(403).json({ success: false, message: 'Mobile OTP sign-in is turned off' });
+    }
+    const idToken = String(req.body.idToken || '').trim();
+    if (!idToken) {
+      return res.status(400).json({ success: false, message: 'The phone sign-in is missing' });
+    }
+    if (!initFirebase()) {
+      return res.status(503).json({ success: false, message: 'Phone sign-in is not configured' });
+    }
+    let decoded;
+    try {
+      decoded = await admin.auth().verifyIdToken(idToken);
+    } catch (error) {
+      return res.status(401).json({ success: false, message: 'That code was not accepted. Request a new one.' });
+    }
+    const phone = String(decoded.phone_number || '').replace(/\D/g, '').slice(-10);
+    if (phone.length !== 10) {
+      return res.status(400).json({ success: false, message: 'That text was not for a mobile number' });
+    }
+    const requestedName = String(req.body.name || '').trim();
+    let user = await User.findOne({ phone: phonePattern(phone) });
+    if (!user) {
+      user = await User.create({
+        name: requestedName || 'Customer',
+        email: `${phone}@otp.carcleanplus.in`,
+        phone,
+        password: crypto.randomBytes(18).toString('hex'),
+        role: 'customer',
+      });
+    } else if (requestedName && (!user.name || user.name === 'Customer')) {
+      user.name = requestedName;
+      await user.save();
+    }
+    await ensureCode(user);
+    return res.status(200).json({
+      success: true,
+      user: publicUser(user),
+      token: generateToken(user._id),
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   forgotPassword,
   resetPassword,
@@ -802,6 +851,7 @@ module.exports = {
   loginUser,
   googleAuth,
   appleAuth,
+  phoneAuth,
   getMe,
   updateMe,
   markOnboardingSeen,

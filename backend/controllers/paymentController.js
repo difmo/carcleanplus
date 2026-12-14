@@ -3,22 +3,22 @@ const crypto = require('crypto');
 const Booking = require('../models/Booking');
 const { notifyUser, notifyDesk } = require('../utils/notify');
 const { recordBookingLedger } = require('../utils/ledger');
+const { activeKeys } = require('../utils/razorpayKeys');
 
-const keys = () => {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) return null;
-  return { keyId, keySecret };
+const keys = async () => {
+  const pair = await activeKeys();
+  if (!pair) return null;
+  return { keyId: pair.keyId, keySecret: pair.keySecret };
 };
 
-const client = () => {
-  const pair = keys();
+const client = async () => {
+  const pair = await keys();
   if (!pair) return null;
   return new Razorpay({ key_id: pair.keyId, key_secret: pair.keySecret });
 };
 
 const openOrder = async (rupees, receipt) => {
-  const razorpay = client();
+  const razorpay = await client();
   if (!razorpay) return null;
   const amount = Math.round(Number(rupees) * 100);
   if (amount < 100) return { free: true, amount: 0 };
@@ -30,7 +30,7 @@ const openOrder = async (rupees, receipt) => {
 };
 
 const confirmOnlinePayment = async ({ orderId, paymentId, signature, expectedRupees }) => {
-  const pair = keys();
+  const pair = await keys();
   if (!pair) return { ok: false, reason: 'Online payment is not configured on the server' };
   if (!orderId || !paymentId || !signature) {
     return { ok: false, reason: 'Payment details are missing' };
@@ -38,7 +38,9 @@ const confirmOnlinePayment = async ({ orderId, paymentId, signature, expectedRup
   const sign = `${orderId}|${paymentId}`;
   const expectedSign = crypto.createHmac('sha256', pair.keySecret).update(sign).digest('hex');
   if (signature !== expectedSign) return { ok: false, reason: 'Payment could not be verified' };
-  const order = await client().orders.fetch(orderId);
+  const paidOrder = await client();
+  const order = paidOrder ? await paidOrder.orders.fetch(orderId) : null;
+  if (!order) return { ok: false, reason: 'Online payment is not configured on the server' };
   const expectedPaise = Math.round(Number(expectedRupees) * 100);
   if (Number(order.amount) !== expectedPaise) {
     return { ok: false, reason: 'Paid amount does not match this wash' };
@@ -48,7 +50,7 @@ const confirmOnlinePayment = async ({ orderId, paymentId, signature, expectedRup
 
 const createOrder = async (req, res) => {
   try {
-    const razorpay = client();
+    const razorpay = await client();
     if (!razorpay) {
       return res.status(503).json({
         success: false,
@@ -65,7 +67,8 @@ const createOrder = async (req, res) => {
     if (!order) {
       return res.status(500).json({ success: false, message: 'Some error occurred' });
     }
-    return res.json({ success: true, key_id: keys().keyId, data: order });
+    const pair = await keys();
+    return res.json({ success: true, key_id: pair?.keyId || '', data: order });
   } catch (error) {
     console.error('Razorpay Create Order Error:', error.message);
     return res.status(500).json({ success: false, message: 'Internal Server Error' });
@@ -74,7 +77,7 @@ const createOrder = async (req, res) => {
 
 const verifyPayment = async (req, res) => {
   try {
-    const pair = keys();
+    const pair = await keys();
     if (!pair) {
       return res.status(503).json({
         success: false,
@@ -114,7 +117,7 @@ const verifyPayment = async (req, res) => {
 };
 
 const createPaymentLink = async (booking) => {
-  const razorpay = client();
+  const razorpay = await client();
   if (!razorpay) return null;
   const link = await razorpay.paymentLink.create({
     amount: Math.round(Number(booking.finalPrice) * 100),
@@ -140,7 +143,7 @@ const createPaymentLink = async (booking) => {
 // Razorpay when the customer looks at the booking.
 const syncPaymentLink = async (booking) => {
   if (!booking || !booking.paymentLinkId || booking.paymentStatus === 'paid') return false;
-  const razorpay = client();
+  const razorpay = await client();
   if (!razorpay) return false;
   try {
     const link = await razorpay.paymentLink.fetch(booking.paymentLinkId);
@@ -163,7 +166,7 @@ const syncPaymentLink = async (booking) => {
 };
 
 const createPlanPaymentLink = async (user, plan) => {
-  const razorpay = client();
+  const razorpay = await client();
   if (!razorpay) return null;
   const link = await razorpay.paymentLink.create({
     amount: Math.round(Number(plan.amount) * 100),
@@ -182,13 +185,38 @@ const createPlanPaymentLink = async (user, plan) => {
 };
 
 const readPaymentLink = async (linkId) => {
-  const razorpay = client();
+  const razorpay = await client();
   if (!razorpay || !linkId) return null;
   return razorpay.paymentLink.fetch(linkId);
 };
 
+const readOrder = async (orderId) => {
+  const razorpay = await client();
+  if (!razorpay || !orderId) return null;
+  return razorpay.orders.fetch(orderId);
+};
+
+// A paid order, read from Razorpay, so a plan can turn on if the app missed
+// the checkout success callback (the customer paid in a UPI app and came back).
+const readCapturedPayment = async (orderId) => {
+  const razorpay = await client();
+  if (!razorpay || !orderId) return null;
+  const order = await razorpay.orders.fetch(orderId);
+  if (!order || order.status !== 'paid') return null;
+  let items = [];
+  if (typeof razorpay.orders.fetchPayments === 'function') {
+    const list = await razorpay.orders.fetchPayments(orderId);
+    items = Array.isArray(list?.items) ? list.items : [];
+  } else {
+    const list = await razorpay.payments.all({ order_id: orderId });
+    items = Array.isArray(list?.items) ? list.items : [];
+  }
+  const payment = items.find((row) => row.status === 'captured' || row.status === 'authorized');
+  return payment ? { order, payment } : null;
+};
+
 const refundPayment = async (booking, amount) => {
-  const razorpay = client();
+  const razorpay = await client();
   const rupees = Math.round(Number(amount) || Number(booking.finalPrice) || 0);
   booking.refundAmount = rupees;
   booking.paymentStatus = 'refunded';
@@ -207,6 +235,8 @@ module.exports = {
   syncPaymentLink,
   createPlanPaymentLink,
   readPaymentLink,
+  readOrder,
+  readCapturedPayment,
   refundPayment,
   openOrder,
   confirmOnlinePayment,

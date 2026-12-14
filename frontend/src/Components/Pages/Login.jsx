@@ -113,8 +113,10 @@ const Login = () => {
         setSuccessMsg('Admin credentials verified. Opening Admin Portal...');
         setTimeout(() => navigate('/admin/bookings'), 600);
       } else {
+        const next = new URLSearchParams(window.location.search).get('next');
+        const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
         setSuccessMsg('Welcome back! Redirecting...');
-        setTimeout(() => navigate('/'), 600);
+        setTimeout(() => navigate(safeNext), 600);
       }
     } catch (err) {
       setError(err.message);

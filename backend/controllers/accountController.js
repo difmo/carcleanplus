@@ -1,4 +1,12 @@
-const { confirmOnlinePayment, createPlanPaymentLink, readPaymentLink, keys } = require('./paymentController');
+const {
+  confirmOnlinePayment,
+  createPlanPaymentLink,
+  readPaymentLink,
+  readOrder,
+  readCapturedPayment,
+  openOrder,
+  keys,
+} = require('./paymentController');
 const Vehicle = require('../models/Vehicle');
 const AppNotification = require('../models/AppNotification');
 const User = require('../models/User');
@@ -82,6 +90,8 @@ const removePushToken = async (req, res) => {
   return res.status(200).json({ success: true });
 };
 
+const blankPending = () => ({ name: '', linkId: '', url: '', orderId: '', amount: 0 });
+
 const grantPlan = async (user, plan, validityDays = 30) => {
   user.planName = plan.name;
   user.planWashesLeft = (user.planWashesLeft || 0) + Number(plan.washes || 0);
@@ -89,51 +99,132 @@ const grantPlan = async (user, plan, validityDays = 30) => {
   const expiry = new Date();
   expiry.setDate(expiry.getDate() + days);
   user.planExpiresAt = expiry;
-  user.pendingPlan = { name: '', linkId: '', url: '' };
+  user.pendingPlan = blankPending();
   await user.save();
   await notifyUser(user._id, 'Wash plan added', `${plan.name} is on your account.`);
 };
 
+// What the app passes to the Razorpay checkout sheet. The key id is public.
+const checkoutView = async (user) => {
+  const pending = user.pendingPlan || {};
+  const pair = await keys();
+  const paise = Math.round(Number(pending.amount) * 100);
+  if (!pending.orderId || !pair || paise < 100) return null;
+  const contact = String(user.phone || '').replace(/\D/g, '').slice(-10);
+  const email = String(user.email || '');
+  const prefill = {};
+  if (user.name) prefill.name = user.name;
+  if (email.includes('@')) prefill.email = email;
+  if (contact.length === 10) prefill.contact = contact;
+  return {
+    keyId: pair.keyId,
+    orderId: pending.orderId,
+    amount: paise,
+    currency: 'INR',
+    name: 'Car Clean Plus',
+    description: `${pending.name} wash plan`,
+    prefill,
+  };
+};
+
+const planView = async (user, view) => {
+  const pending = user.pendingPlan || {};
+  const waiting = Boolean(pending.linkId || pending.orderId);
+  return {
+    plans: view.plans,
+    planName: user.planName,
+    washesLeft: user.planExpiresAt && new Date(user.planExpiresAt) < new Date() ? 0 : user.planWashesLeft,
+    expiresAt: user.planExpiresAt,
+    credit: user.credit,
+    referralCode: user.referralCode,
+    pendingPlan: waiting ? { name: pending.name || '', url: pending.url || '', checkout: await checkoutView(user) } : null,
+    paymentsEnabled: Boolean(await keys()),
+  };
+};
+
+// A plan bought in the app becomes active once Razorpay says the order is paid.
+const settlePendingOrder = async (user) => {
+  const orderId = user.pendingPlan?.orderId;
+  if (!orderId) return false;
+  const found = await readCapturedPayment(orderId);
+  if (!found) return false;
+  const view = await presentCatalog();
+  const plan = (view.plans || []).find((item) => item.name === user.pendingPlan.name);
+  if (!plan) return false;
+  const expected = Number(user.pendingPlan.amount) > 0 ? Number(user.pendingPlan.amount) : Number(plan.amount);
+  if (Number(found.order.amount) !== Math.round(expected * 100)) return false;
+  const paymentId = found.payment.id;
+  if ((user.planPayments || []).includes(paymentId)) {
+    user.pendingPlan = blankPending();
+    await user.save();
+    return true;
+  }
+  user.planPayments = [...(user.planPayments || []), paymentId];
+  await grantPlan(user, plan, view.plus?.validityDays);
+  return true;
+};
+
 // A plan bought through a payment link becomes active once Razorpay says the
-// link is paid.
+// link is paid. The app uses an order instead; links remain for the website.
 const settlePendingPlan = async (user) => {
+  if (user.pendingPlan?.orderId) {
+    try {
+      return await settlePendingOrder(user);
+    } catch (error) {
+      console.warn('Plan payment was not read:', error.message);
+      return false;
+    }
+  }
   const linkId = user.pendingPlan?.linkId;
-  if (!linkId) return;
+  if (!linkId) return false;
   try {
     const link = await readPaymentLink(linkId);
-    if (!link) return;
+    if (!link) return false;
     if (link.status === 'paid') {
       const view = await presentCatalog();
       const plan = (view.plans || []).find((item) => item.name === user.pendingPlan.name);
-      if (!plan) return;
-      if ((user.planPayments || []).includes(linkId)) return;
+      if (!plan) return false;
+      if ((user.planPayments || []).includes(linkId)) {
+        user.pendingPlan = blankPending();
+        await user.save();
+        return true;
+      }
       user.planPayments = [...(user.planPayments || []), linkId];
       await grantPlan(user, plan, view.plus?.validityDays);
-    } else if (['cancelled', 'expired'].includes(link.status)) {
-      user.pendingPlan = { name: '', linkId: '', url: '' };
+      return true;
+    }
+    if (['cancelled', 'expired'].includes(link.status)) {
+      user.pendingPlan = blankPending();
       await user.save();
     }
+    return false;
   } catch (error) {
     console.warn('Plan payment was not read:', error.message);
+    return false;
   }
 };
 
-const planView = (user, view) => ({
-  plans: view.plans,
-  planName: user.planName,
-  washesLeft: user.planExpiresAt && new Date(user.planExpiresAt) < new Date() ? 0 : user.planWashesLeft,
-  expiresAt: user.planExpiresAt,
-  credit: user.credit,
-  referralCode: user.referralCode,
-  pendingPlan: user.pendingPlan?.linkId ? { name: user.pendingPlan.name, url: user.pendingPlan.url } : null,
-  paymentsEnabled: Boolean(keys()),
-});
+// Reuse an unpaid order for the same plan so Pay now does not start a second charge.
+const ensurePlanOrder = async (user, plan, amount) => {
+  const pending = user.pendingPlan || {};
+  const same = pending.orderId && pending.name === plan.name && Number(pending.amount) === Number(amount);
+  if (same) {
+    try {
+      const existing = await readOrder(pending.orderId);
+      if (existing && (existing.status === 'created' || existing.status === 'attempted')) return existing;
+    } catch (error) {
+      console.warn('Plan order was not reused:', error.message);
+    }
+  }
+  const stamp = Date.now().toString().slice(-8);
+  return openOrder(amount, `plan${String(user._id).slice(-8)}${stamp}`);
+};
 
 const getPlan = async (req, res) => {
   const user = await User.findById(req.user._id);
   await settlePendingPlan(user);
   const view = await presentCatalog();
-  return res.status(200).json({ success: true, data: planView(user, view) });
+  return res.status(200).json({ success: true, data: await planView(user, view) });
 };
 
 const buyPlan = async (req, res) => {
@@ -143,39 +234,62 @@ const buyPlan = async (req, res) => {
   const amount = Number(plan.amount) || 0;
   const user = await User.findById(req.user._id);
 
-  // Checkout flow: the client already paid a Razorpay order.
+  // The in-app sheet already paid. Verify the signature and turn the plan on.
   if (req.body.razorpay_payment_id) {
     const paymentId = String(req.body.razorpay_payment_id);
     if ((user.planPayments || []).includes(paymentId)) {
       return res.status(400).json({ success: false, message: 'That payment was already used for a plan' });
     }
+    const sameOrder = user.pendingPlan?.orderId && user.pendingPlan.orderId === String(req.body.razorpay_order_id || '');
+    const expected = sameOrder && Number(user.pendingPlan.amount) > 0 ? Number(user.pendingPlan.amount) : amount;
     const check = await confirmOnlinePayment({
       orderId: req.body.razorpay_order_id,
       paymentId,
       signature: req.body.razorpay_signature,
-      expectedRupees: amount,
+      expectedRupees: expected,
     });
     if (!check.ok) return res.status(400).json({ success: false, message: check.reason });
     user.planPayments = [...(user.planPayments || []), paymentId];
     await grantPlan(user, plan, view.plus?.validityDays);
-    return res.status(200).json({ success: true, message: `${plan.name} is on your account`, data: planView(user, view) });
+    return res.status(200).json({ success: true, message: `${plan.name} is on your account`, data: await planView(user, view) });
   }
 
-  // App flow: hand back a payment link. The plan turns on once it is paid.
-  if (!keys()) {
+  const settled = await settlePendingPlan(user);
+  if (settled && user.planName === plan.name) {
+    return res.status(200).json({ success: true, message: `${plan.name} is on your account`, data: await planView(user, view) });
+  }
+
+  if (!(await keys())) {
     return res.status(503).json({ success: false, message: 'Online payment is not configured on the server' });
   }
   if (amount < 1) {
     return res.status(400).json({ success: false, message: 'This plan has no price set' });
   }
+
+  // App: open Razorpay checkout in the app. The website still gets a payment link.
+  if (req.body.inApp) {
+    const order = await ensurePlanOrder(user, plan, amount);
+    if (!order || !order.id) {
+      return res.status(503).json({ success: false, message: 'Razorpay could not start the payment' });
+    }
+    user.pendingPlan = { name: plan.name, linkId: '', url: '', orderId: order.id, amount };
+    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: `Pay ₹${amount} to turn on ${plan.name}`,
+      checkout: checkoutView(user),
+      data: await planView(user, view),
+    });
+  }
+
   const link = await createPlanPaymentLink(user, plan);
-  user.pendingPlan = { name: plan.name, linkId: link.id, url: link.short_url };
+  user.pendingPlan = { name: plan.name, linkId: link.id, url: link.short_url, orderId: '', amount: 0 };
   await user.save();
   return res.status(200).json({
     success: true,
     message: `Pay ₹${amount} to turn on ${plan.name}`,
     paymentUrl: link.short_url,
-    data: planView(user, view),
+    data: await planView(user, view),
   });
 };
 

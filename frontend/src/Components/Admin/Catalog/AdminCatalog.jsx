@@ -113,7 +113,8 @@ const AdminCatalog = () => {
     validityDays: '30',
     benefits: [],
   });
-  const [open, setOpen] = useState({});
+  const [section, setSection] = useState('washes');
+  const [activeWash, setActiveWash] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
@@ -132,7 +133,7 @@ const AdminCatalog = () => {
         setServices(nextServices);
         setPrices((data.basePrices || data.prices || []).map(shapePrice));
         setStats(data.stats || {});
-        setOpen(Object.fromEntries(nextServices.filter((row) => row.popular).map((row) => [row.name, true])));
+        setActiveWash((current) => current || nextServices.find((row) => row.popular)?.name || nextServices[0]?.name || '');
         setPlans((data.plans || []).map((row) => ({
           name: row.name || '',
           washes: String(row.washes ?? ''),
@@ -355,12 +356,12 @@ const AdminCatalog = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto font-sans">
+    <div className="max-w-6xl mx-auto font-sans">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-lg font-normal text-gray-900 tracking-tight">App services</h1>
           <p className="text-sm text-gray-500 font-light mt-1">
-            Washes and plans shown on the website and in the app. The booking count updates from real bookings.
+            One section at a time. Washes are listed on the side.
           </p>
         </div>
         {!loading && (
@@ -392,7 +393,49 @@ const AdminCatalog = () => {
       {loading ? (
         <p className="text-sm text-gray-500 font-light">Loading washes…</p>
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-4 items-start">
+          <nav className="w-full md:w-52 shrink-0 md:sticky md:top-0 bg-white border border-gray-100 rounded-xl p-2">
+            <div className="flex md:flex-col gap-1 overflow-x-auto">
+              {[
+                { id: 'washes', label: 'Washes' },
+                { id: 'prices', label: 'Prices' },
+                { id: 'plans', label: 'Plans' },
+                { id: 'discount', label: 'Discount' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSection(item.id)}
+                  className={`shrink-0 text-left px-3 py-2 rounded-lg text-sm ${
+                    section === item.id ? 'bg-[#E8F0FE] text-[#1D4ED8]' : 'text-gray-600 hover:bg-gray-50'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {section === 'washes' && (
+              <div className="mt-2 pt-2 border-t border-gray-100 flex md:flex-col gap-1 overflow-x-auto">
+                {services.map((service) => {
+                  const selected = service.name === (activeWash || services[0]?.name);
+                  return (
+                    <button
+                      key={service.name}
+                      type="button"
+                      onClick={() => setActiveWash(service.name)}
+                      className={`shrink-0 text-left px-3 py-2 rounded-lg text-sm truncate ${
+                        selected ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      {service.title || service.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </nav>
+          <div className="flex-1 min-w-0 w-full space-y-4">
+          {section === 'discount' && (
           <section className="bg-white border border-gray-100 rounded-xl p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -432,7 +475,9 @@ const AdminCatalog = () => {
               <span className="text-sm text-gray-500 whitespace-nowrap">% OFF</span>
             </div>
           </section>
+          )}
 
+          {section === 'plans' && (
           <section className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
             <div>
               <h2 className="text-sm font-normal text-gray-900">Wash plans</h2>
@@ -568,41 +613,17 @@ const AdminCatalog = () => {
               </div>
             </div>
           </section>
+          )}
 
-          {services.map((service, index) => {
+          {section === 'washes' && services.filter((service) => service.name === (activeWash || services[0]?.name)).map((service) => {
+            const index = services.findIndex((row) => row.name === service.name);
             const base = homeBase(service.name);
             const sale = base === null ? null : saleAmount(base, percent, offerOn);
             const shown = service.inclusions.map((item) => item.trim()).filter(Boolean).slice(0, 3);
             const bookings = stats[service.name]?.bookings30d || 0;
-            const isOpen = open[service.name] === true;
             return (
               <section key={service.name} className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpen((prev) => ({ ...prev, [service.name]: !isOpen }))}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-left"
-                >
-                  <span className="h-12 w-12 rounded-lg bg-gray-100 overflow-hidden shrink-0">
-                    {service.image ? (
-                      <img src={service.image} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="h-full w-full flex items-center justify-center text-gray-400">
-                        <FiImage />
-                      </span>
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-gray-900 truncate">{service.title || service.name}</span>
-                    <span className="block text-[11px] text-gray-500 font-light truncate">
-                      {service.popular ? 'On the home screen' : 'Hidden from home'}
-                      {sale !== null ? ` · from ${rupees(sale)}` : ''}
-                    </span>
-                  </span>
-                  {isOpen ? <FiChevronUp /> : <FiChevronDown />}
-                </button>
-
-                {isOpen && (
-                  <div className="px-4 pb-4 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 border-t border-gray-100 pt-4">
+                  <div className="px-4 py-4 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
                     <div className="rounded-2xl border border-gray-100 bg-[#F8FAFC] p-3">
                       <p className="text-[11px] text-gray-400 mb-2">App card</p>
                       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -806,11 +827,11 @@ const AdminCatalog = () => {
                       </div>
                     </div>
                   </div>
-                )}
               </section>
             );
           })}
 
+          {section === 'prices' && (
           <section className="bg-white border border-gray-100 rounded-xl p-4">
             <h2 className="text-sm font-normal text-gray-900">Prices by vehicle size</h2>
             <p className="text-xs text-gray-500 font-light mt-0.5 mb-3">
@@ -863,6 +884,8 @@ const AdminCatalog = () => {
               </table>
             </div>
           </section>
+          )}
+          </div>
         </div>
       )}
 

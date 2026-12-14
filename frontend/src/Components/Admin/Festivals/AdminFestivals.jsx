@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FiCheckCircle, FiEye, FiGift, FiSave, FiTag } from 'react-icons/fi';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import { useFestivalTheme } from '../../../context/FestivalThemeContext';
@@ -9,18 +9,22 @@ const AdminFestivals = () => {
     festivals,
     activeFestivalKey,
     currentTheme,
-    isOfferActive,
     customOfferPrice,
     customDiscount,
+    showOnSite: liveShowOnSite,
     saveFestivalSettings
   } = useFestivalTheme();
 
   const [selectedFestival, setSelectedFestival] = useState(activeFestivalKey);
-  const [offerActive, setOfferActive] = useState(isOfferActive);
+  const [showOnSite, setShowOnSite] = useState(liveShowOnSite);
   const [priceInput, setPriceInput] = useState(customOfferPrice || '');
   const [discountInput, setDiscountInput] = useState(customDiscount || '');
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState({ text: '', type: '' });
+
+  useEffect(() => {
+    setShowOnSite(liveShowOnSite);
+  }, [liveShowOnSite]);
 
   const handleSave = async (festivalToSave = selectedFestival) => {
     setIsSaving(true);
@@ -28,7 +32,7 @@ const AdminFestivals = () => {
 
     const result = await saveFestivalSettings({
       activeFestival: festivalToSave,
-      isOfferActive: offerActive,
+      showOnSite,
       customOfferPrice: priceInput.trim(),
       customDiscount: discountInput.trim(),
     });
@@ -190,16 +194,16 @@ const AdminFestivals = () => {
             <div className="flex items-center justify-between p-3.5 bg-gray-50 rounded-xl border border-gray-100">
               <div>
                 <p className="text-xs font-normal text-gray-900">
-                  Top Festival Announcement Bar
+                  Show on the website
                 </p>
                 <p className="text-[11px] text-gray-500">
-                  Show ticker at the very top of Navbar
+                  The top bar and the festival offer section. Turn this off to hide both.
                 </p>
               </div>
               <input
                 type="checkbox"
-                checked={offerActive}
-                onChange={(e) => setOfferActive(e.target.checked)}
+                checked={showOnSite}
+                onChange={(e) => setShowOnSite(e.target.checked)}
                 className="w-5 h-5 text-[#1D4ED8] rounded-lg accent-[#1D4ED8] cursor-pointer"
               />
             </div>

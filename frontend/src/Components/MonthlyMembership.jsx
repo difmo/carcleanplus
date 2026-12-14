@@ -1,12 +1,54 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FiCheck } from 'react-icons/fi';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import { useCatalog } from '../context/CatalogContext';
+import { BASE_URL } from '../utils/api';
 
 const rupees = (amount) => `₹${Math.round(Number(amount) || 0)}`;
 
 const MonthlyMembership = () => {
   const { plans, plus, ready, serviceByName, startingPrice } = useCatalog();
+  const [buying, setBuying] = useState('');
+  const [error, setError] = useState('');
+
+  const buy = async (plan) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      sessionStorage.setItem('ccp_buy_plan', plan.name);
+      window.location.assign('/login?next=' + encodeURIComponent('/#memberships'));
+      return;
+    }
+    setBuying(plan.name);
+    setError('');
+    try {
+      const response = await fetch(`${BASE_URL}/api/account/plan`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: plan.name }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Could not start payment');
+      if (!data.paymentUrl) throw new Error('Payment page was not returned');
+      window.location.assign(data.paymentUrl);
+    } catch (err) {
+      setError(err.message);
+      setBuying('');
+    }
+  };
+
+  useEffect(() => {
+    if (!ready) return;
+    const name = sessionStorage.getItem('ccp_buy_plan');
+    if (!name || !localStorage.getItem('token')) return;
+    sessionStorage.removeItem('ccp_buy_plan');
+    const plan = plans.find((item) => item.name === name);
+    if (plan) buy(plan);
+    // Resume a purchase started before sign-in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   if (!ready) {
     return (
@@ -74,11 +116,19 @@ const MonthlyMembership = () => {
                   <p className="text-xs text-gray-500 font-semibold mt-1">Save up to {rupees(saving)} on hatchback prices</p>
                 )}
                 <p className="text-xs text-gray-400 font-medium mt-1">Use within {days} days</p>
-                <p className="mt-6 text-sm font-semibold text-[#1D4ED8]">Buy this pack in the app</p>
+                <button
+                  type="button"
+                  onClick={() => buy(plan)}
+                  disabled={buying === plan.name}
+                  className="mt-6 w-full rounded-full bg-[#1D4ED8] py-3 text-sm font-bold text-white transition hover:bg-[#1E40AF] disabled:opacity-60"
+                >
+                  {buying === plan.name ? 'Opening payment…' : `Buy for ${rupees(amount)}`}
+                </button>
               </div>
             );
           })}
         </div>
+        {error && <p className="mt-4 text-center text-sm font-semibold text-red-600">{error}</p>}
 
         {Array.isArray(plus.benefits) && plus.benefits.length > 0 && (
           <div className="max-w-xl mx-auto mt-12">

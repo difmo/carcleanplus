@@ -61,6 +61,8 @@ const userSchema = new mongoose.Schema({
     name: { type: String, default: '' },
     linkId: { type: String, default: '' },
     url: { type: String, default: '' },
+    orderId: { type: String, default: '' },
+    amount: { type: Number, default: 0 },
   },
   addresses: {
     type: [

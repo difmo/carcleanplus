@@ -5,6 +5,7 @@ const {
   loginUser,
   googleAuth,
   appleAuth,
+  phoneAuth,
   getMe,
   updateMe,
   markOnboardingSeen,
@@ -31,6 +32,7 @@ router.post('/otp/email/verify', verifyEmailOtp);
 router.post('/password/forgot', forgotPassword);
 router.post('/password/reset', resetPassword);
 router.post('/google', googleAuth);
+router.post('/phone', phoneAuth);
 router.post('/apple', appleAuth);
 router.get('/me', protect, getMe);
 router.put('/me', protect, updateMe);

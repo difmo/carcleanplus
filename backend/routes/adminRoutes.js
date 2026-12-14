@@ -121,6 +121,30 @@ router.route('/contacts/spam')
 router.route('/contacts/:id')
   .delete(admin, deleteContact);
 
+router.route('/razorpay-settings')
+  .get(admin, wrap(async (req, res) => {
+    const { publicRazorpaySettings } = require('../utils/razorpayKeys');
+    res.status(200).json({ success: true, data: await publicRazorpaySettings() });
+  }))
+  .put(admin, wrap(async (req, res) => {
+    const { saveRazorpaySettings } = require('../utils/razorpayKeys');
+    try {
+      const data = await saveRazorpaySettings({
+        keyId: req.body.keyId,
+        keySecret: req.body.keySecret,
+        clear: req.body.clear === true,
+        updatedBy: req.user?.name || req.user?.email || 'Admin',
+      });
+      res.status(200).json({
+        success: true,
+        message: req.body.clear === true ? 'Razorpay is using the server keys again' : 'Razorpay keys saved',
+        data,
+      });
+    } catch (error) {
+      res.status(error.status || 500).json({ success: false, message: error.message });
+    }
+  }));
+
 router.route('/notification-settings')
   .get(admin, wrap(async (req, res) => {
     const { getNotificationSettings } = require('../utils/notificationSettings');

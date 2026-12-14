@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
 // @access  Private/Admin
 router.put('/', protect, admin, async (req, res) => {
   try {
-    const { activeFestival, isOfferActive, customOfferPrice, customDiscount } = req.body;
+    const { activeFestival, isOfferActive, showOnSite, customOfferPrice, customDiscount } = req.body;
 
     let setting = await FestivalSetting.findOne();
     if (!setting) {
@@ -43,6 +43,7 @@ router.put('/', protect, admin, async (req, res) => {
 
     if (activeFestival) setting.activeFestival = activeFestival;
     if (typeof isOfferActive === 'boolean') setting.isOfferActive = isOfferActive;
+    if (typeof showOnSite === 'boolean') setting.showOnSite = showOnSite;
     if (customOfferPrice !== undefined) setting.customOfferPrice = customOfferPrice;
     if (customDiscount !== undefined) setting.customDiscount = customDiscount;
     if (req.user) setting.updatedBy = req.user.name || req.user.email || 'Admin';

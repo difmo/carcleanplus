@@ -191,6 +191,7 @@ export const FestivalThemeProvider = ({ children }) => {
   });
 
   const [isOfferActive, setIsOfferActive] = useState(true);
+  const [showOnSite, setShowOnSite] = useState(true);
   const [customOfferPrice, setCustomOfferPrice] = useState('');
   const [customDiscount, setCustomDiscount] = useState('');
 
@@ -207,6 +208,9 @@ export const FestivalThemeProvider = ({ children }) => {
           }
           if (typeof data.data.isOfferActive === 'boolean') {
             setIsOfferActive(data.data.isOfferActive);
+          }
+          if (typeof data.data.showOnSite === 'boolean') {
+            setShowOnSite(data.data.showOnSite);
           }
           if (data.data.customOfferPrice) {
             setCustomOfferPrice(data.data.customOfferPrice);
@@ -268,6 +272,9 @@ export const FestivalThemeProvider = ({ children }) => {
         if (typeof settings.isOfferActive === 'boolean') {
           setIsOfferActive(settings.isOfferActive);
         }
+        if (typeof settings.showOnSite === 'boolean') {
+          setShowOnSite(settings.showOnSite);
+        }
         if (settings.customOfferPrice !== undefined) {
           setCustomOfferPrice(settings.customOfferPrice);
         }
@@ -296,6 +303,7 @@ export const FestivalThemeProvider = ({ children }) => {
         activeFestivalKey,
         currentTheme,
         isOfferActive,
+        showOnSite,
         customOfferPrice,
         customDiscount,
         setFestival,

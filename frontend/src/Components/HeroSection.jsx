@@ -35,13 +35,13 @@ const HeroSection = () => {
               Experience the best car wash & detailing services with Car Clean Plus. We make your car look new, every time.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 mb-10">
+            <div className="flex flex-row flex-wrap gap-2.5 mb-10">
               <button
                 onClick={() => openModal()}
-                className="flex items-center justify-center gap-2 bg-[#1D4ED8] text-white font-extrabold text-lg md:text-xl py-3.5 px-8 rounded-full transition-all duration-300 hover:bg-[#0043a8] hover:-translate-y-1 group w-fit"
+                className="inline-flex items-center justify-center gap-1.5 bg-[#1D4ED8] text-white font-bold text-sm py-2 px-4 rounded-full transition-all duration-300 hover:bg-[#0043a8] hover:-translate-y-0.5 group whitespace-nowrap"
               >
                 <span>Starting at ₹{from || 299}</span>
-                <FiArrowRight className="text-white text-lg ml-1 group-hover:translate-x-1.5 transition-transform duration-300" />
+                <FiArrowRight className="text-white text-sm group-hover:translate-x-1 transition-transform duration-300" />
               </button>
               
               <button
@@ -49,10 +49,10 @@ const HeroSection = () => {
                   const section = document.getElementById("services");
                   if (section) section.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border-[2px] border-[#1D4ED8] text-[#1D4ED8] font-bold text-lg md:text-xl py-3.5 px-8 rounded-full transition-all duration-300 hover:bg-[#1D4ED8] hover:text-white hover:-translate-y-1 group w-fit"
+                className="inline-flex items-center justify-center gap-1.5 bg-white/80 backdrop-blur-md border border-[#1D4ED8] text-[#1D4ED8] font-bold text-sm py-2 px-4 rounded-full transition-all duration-300 hover:bg-[#1D4ED8] hover:text-white hover:-translate-y-0.5 group whitespace-nowrap"
               >
                 <span>Explore Services</span>
-                <FiArrowRight className="text-xl group-hover:translate-x-1 transition-transform duration-300" />
+                <FiArrowRight className="text-sm group-hover:translate-x-1 transition-transform duration-300" />
               </button>
             </div>
 
