@@ -200,6 +200,7 @@ const quote = async (req, res) => {
     data: {
       base: result.base,
       addons: result.addonLines,
+      ignoredAddons: result.ignoredAddons || [],
       discount: result.discount,
       waterElectricityDiscount: result.waterElectricityDiscount,
       travelFee: result.travelFee,

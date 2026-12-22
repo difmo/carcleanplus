@@ -149,6 +149,7 @@ const presentCatalog = async ({ includeInactive = false, withStats = false } = {
     addons: sourceAddons.map((row) => ({
       name: row.name,
       amount: row.amount,
+      durationMins: Number(row.durationMins) || 0,
       active: row.active !== false,
     })),
     plans: mergePlans(catalog.plans),
@@ -214,10 +215,12 @@ const buildQuote = async ({
     return { refused: true, reason: 'Price is unavailable for this vehicle' };
   }
 
-  const wanted = new Set((addonNames || []).map((name) => String(name).toLowerCase()));
-  const addonLines = view.addons
-    .filter((addon) => wanted.has(String(addon.name).toLowerCase()))
-    .map((addon) => ({ name: addon.name, price: Number(addon.amount) || 0 }));
+  const { addonLines, ignoredAddons } = resolveAddons({
+    category,
+    service,
+    addonNames,
+    catalogAddons: view.addons,
+  });
   const addonTotal = addonLines.reduce((sum, line) => sum + line.price, 0);
 
   let discount = 0;
@@ -262,6 +265,7 @@ const buildQuote = async ({
     refused: false,
     base,
     addonLines,
+    ignoredAddons,
     discount,
     waterElectricityDiscount,
     providesWaterElectricity: hasWaterElectricity,
@@ -274,4 +278,72 @@ const buildQuote = async ({
   };
 };
 
-module.exports = { presentCatalog, buildQuote, applyFestival, discountNumber };
+// Shared add-on resolution rules used by both POST /catalog/quote and PUT /booking/:id.
+const SERVICE_INCLUDED_ADDONS = {
+  'premium wash': ['interior vacuum & dashboard polish', 'interior'],
+  'complete clean': ['interior vacuum & dashboard polish', 'interior', 'seat cleaning'],
+  'festive offer': ['interior vacuum & dashboard polish', 'interior', 'seat cleaning'],
+};
+
+const CAR_ONLY_ADDONS = new Set([
+  'engine bay',
+  'underbody cleaning',
+  'hybrid ceramic coat',
+  'exterior plastic polish',
+  'alloy wheel cleaning & coating',
+  'windshield cleaning tablet & refill',
+  'interior vacuum & dashboard polish',
+  'seat cleaning',
+  'roof cleaning',
+  'floor deep cleaning',
+  'door deep cleaning',
+  'door polish',
+  'rat repellent',
+  '30 days air freshener',
+  'tissue box (wet wipes)',
+  '340 gsm microfiber cloth',
+]);
+
+const resolveAddons = ({ category, service, addonNames = [], catalogAddons = [] }) => {
+  const catLower = String(category || '').trim().toLowerCase();
+  const svcLower = String(service || '').trim().toLowerCase();
+  const isBike = catLower === 'bike';
+  const includedForService = new Set(SERVICE_INCLUDED_ADDONS[svcLower] || []);
+
+  const byLower = new Map();
+  catalogAddons.forEach((addon) => {
+    if (!addon || !addon.name || addon.active === false) return;
+    byLower.set(String(addon.name).trim().toLowerCase(), addon);
+  });
+
+  const addonLines = [];
+  const ignoredAddons = [];
+  const seen = new Set();
+
+  (Array.isArray(addonNames) ? addonNames : []).forEach((raw) => {
+    const label = String(raw ?? '').trim();
+    if (!label) return;
+    const key = label.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    const match = byLower.get(key);
+    if (!match) {
+      ignoredAddons.push(label);
+      return;
+    }
+    if (isBike && CAR_ONLY_ADDONS.has(key)) {
+      ignoredAddons.push(match.name);
+      return;
+    }
+    if (includedForService.has(key)) {
+      ignoredAddons.push(match.name);
+      return;
+    }
+    addonLines.push({ name: match.name, price: Number(match.amount) || 0 });
+  });
+
+  return { addonLines, ignoredAddons };
+};
+
+module.exports = { presentCatalog, buildQuote, resolveAddons, applyFestival, discountNumber };

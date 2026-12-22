@@ -26,9 +26,24 @@ const defaultPrices = Object.entries(table).flatMap(([category, amounts]) =>
 );
 
 const defaultAddons = [
-  { name: 'Wax', amount: 149 },
-  { name: 'Interior', amount: 199 },
-  { name: 'Engine bay', amount: 249 },
+  { name: 'Wax', amount: 149, durationMins: 0, active: true },
+  { name: 'Interior', amount: 199, durationMins: 0, active: true },
+  { name: 'Engine bay', amount: 249, durationMins: 0, active: true },
+  { name: 'Underbody Cleaning', amount: 82, durationMins: 10, active: true },
+  { name: 'Hybrid Ceramic Coat', amount: 225, durationMins: 20, active: true },
+  { name: 'Exterior Plastic Polish', amount: 46, durationMins: 5, active: true },
+  { name: 'Alloy Wheel Cleaning & Coating', amount: 153, durationMins: 15, active: true },
+  { name: 'Windshield Cleaning Tablet & Refill', amount: 43, durationMins: 5, active: true },
+  { name: 'Interior Vacuum & Dashboard Polish', amount: 171, durationMins: 19, active: true },
+  { name: 'Seat Cleaning', amount: 343, durationMins: 40, active: true },
+  { name: 'Roof Cleaning', amount: 189, durationMins: 20, active: true },
+  { name: 'Floor Deep Cleaning', amount: 130, durationMins: 0, active: true },
+  { name: 'Door Deep Cleaning', amount: 219, durationMins: 0, active: true },
+  { name: 'Door Polish', amount: 81, durationMins: 8, active: true },
+  { name: 'Rat Repellent', amount: 144, durationMins: 5, active: true },
+  { name: '30 Days Air Freshener', amount: 69, durationMins: 1, active: true },
+  { name: 'Tissue Box (Wet Wipes)', amount: 26, durationMins: 0, active: true },
+  { name: '340 GSM Microfiber Cloth', amount: 53, durationMins: 0, active: true },
 ];
 
 const defaultPlans = [

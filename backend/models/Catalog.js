@@ -15,6 +15,7 @@ const catalogSchema = new mongoose.Schema(
       {
         name: String,
         amount: Number,
+        durationMins: { type: Number, default: 0 },
         active: { type: Boolean, default: true },
       },
     ],
